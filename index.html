@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WebPhone OS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:white;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;justify-content:center;align-items:center;min-height:100dvh}
+.phone{width:min(100vw,390px);height:min(844px,100dvh);min-height:580px;position:relative;overflow:hidden;border-radius:38px;background:linear-gradient(145deg,#172e55,#654b86 55%,#c16b80);box-shadow:0 20px 70px #0009}
+#status{height:48px;padding:13px 25px 0;display:flex;justify-content:space-between;font-size:14px;font-weight:650;position:relative;z-index:5}
+#island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:105px;height:29px;background:#050505;border-radius:20px;z-index:6}
+#screen{position:absolute;inset:48px 0 30px;overflow:auto;padding:15px 20px 25px}
+#home{height:100%;display:flex;flex-direction:column}
+.date{text-align:center;margin:15px 0 28px;text-shadow:0 2px 8px #0005}
+.date h1{font-size:42px;margin:0;font-weight:300}
+.date p{margin:4px 0;font-size:14px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 12px}
+.app{border:0;background:none;color:white;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:inherit;font-size:11px}
+.icon{width:59px;height:59px;border-radius:17px;display:grid;place-items:center;font-size:31px;box-shadow:0 5px 12px #0003}
+.whatsapp{background:#20c968}.snapchat{background:#ffeb00;color:#111}.tiktok{background:#080808}
+.settings{background:#777}.photos{background:linear-gradient(140deg,#f65c85,#ffbf40,#9b64ee)}
+.camera{background:#555}.messages{background:#20c968}
+.dock{margin-top:auto;background:#ffffff30;backdrop-filter:blur(20px);border:1px solid #ffffff25;border-radius:25px;padding:12px 9px;display:flex;justify-content:space-around}
+.dock .icon{width:55px;height:55px}
+#homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:110px;height:4px;background:white;border-radius:5px;z-index:10}
+#appview{display:none}
+.apphead{display:flex;align-items:center;gap:12px;margin:5px 0 22px}
+.back{border:0;background:#ffffff25;color:white;border-radius:12px;padding:9px 13px;font-size:17px}
+.panel{background:#ffffff18;border:1px solid #ffffff25;border-radius:19px;padding:16px;margin:12px 0;backdrop-filter:blur(15px)}
+input,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff35;background:#ffffff18;color:white;font-size:15px;margin:6px 0}
+input::placeholder,textarea::placeholder{color:#ddd}
+.action{background:#fff;color:#222;border:0;border-radius:12px;padding:12px 17px;font-weight:650;margin:5px 0;cursor:pointer}
+.muted{color:#ddd;font-size:13px}
+#auth{position:absolute;inset:0;background:linear-gradient(145deg,#172e55,#654b86 55%,#c16b80);z-index:20;display:flex;align-items:center;justify-content:center;padding:25px}
+.authbox{width:100%;text-align:center}
+.authbox h1{font-size:35px;margin-bottom:5px}
+.authbox p{color:#e2d9ed}
+.authbox input{background:#ffffff20}
+.authbox button{width:100%}
+#toast{position:absolute;bottom:48px;left:15%;width:70%;padding:12px;background:#111d;color:white;text-align:center;border-radius:15px;display:none;z-index:30}
+video{width:100%;border-radius:15px}
+</style>
+</head>
+<body>
+<div class="phone">
+<div id="status"><span id="time">20:00</span><span>● ᴡɪғɪ ▰</span></div>
+<div id="island"></div>
+<div id="screen">
+<div id="home">
+  <div class="date"><h1 id="clock">20:00</h1><p id="today">Welkom bij WebPhone OS</p></div>
+  <div class="apps">
+    <button class="app" onclick="openApp('WhatsApp')"><span class="icon whatsapp">☎</span>WhatsApp</button>
+    <button class="app" onclick="openApp('Snapchat')"><span class="icon snapchat">👻</span>Snapchat</button>
+    <button class="app" onclick="openApp('TikTok')"><span class="icon tiktok">♪</span>TikTok</button>
+    <button class="app" onclick="openApp('Foto’s')"><span class="icon photos">🌈</span>Foto's</button>
+    <button class="app" onclick="openApp('Camera')"><span class="icon camera">📷</span>Camera</button>
+    <button class="app" onclick="openApp('Berichten')"><span class="icon messages">💬</span>Berichten</button>
+    <button class="app" onclick="openApp('Instellingen')"><span class="icon settings">⚙️</span>Instellingen</button>
+  </div>
+  <div class="dock">
+    <button class="app" onclick="openApp('WhatsApp')"><span class="icon whatsapp">☎</span></button>
+    <button class="app" onclick="openApp('Snapchat')"><span class="icon snapchat">👻</span></button>
+    <button class="app" onclick="openApp('TikTok')"><span class="icon tiktok">♪</span></button>
+  </div>
+</div>
+<div id="appview"></div>
+</div>
+<div id="homebar" onclick="goHome()"></div>
+<div id="toast"></div>
+<div id="auth">
+ <div class="authbox">
+  <h1>WebPhone OS</h1>
+  <p>Jouw telefoon. Jouw wereld.</p>
+  <div class="panel">
+   <input id="email" type="email" placeholder="E-mailadres">
+   <input id="password" type="password" placeholder="Wachtwoord">
+   <button class="action" onclick="signIn()">Inloggen</button>
+   <button class="action" onclick="signUp()">Account aanmaken</button>
+   <p class="muted" id="authmsg">Maak een WebPhone-account aan om te beginnen.</p>
+  </div>
+ </div>
+</div>
+</div>
+<script>
+const SUPABASE_URL="https://ocyjjmxpkzilfusnjvsu.supabase.co";
+const SUPABASE_KEY="sb_publishable_wBgF8rYL6GEbIhjJHaN0fA_awFAgCTr";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+let activeApp="";
+
+function toast(msg){
+ const t=document.getElementById("toast");
+ t.textContent=msg;t.style.display="block";
+ setTimeout(()=>t.style.display="none",2600);
+}
+function updateClock(){
+ const d=new Date();
+ const time=d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+ document.getElementById("clock").textContent=time;
+ document.getElementById("time").textContent=time;
+ document.getElementById("today").textContent=d.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});
+}
+setInterval(updateClock,1000);updateClock();
+
+async function signUp(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||password.length<6){authMessage("Vul een geldig e-mailadres en minstens 6 tekens als wachtwoord in.");return;}
+ authMessage("Account wordt aangemaakt...");
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){authMessage(error.message);return;}
+ if(data.session){currentUser=data.user;showPhone();}
+ else{authMessage("Account aangemaakt! Controleer je e-mail om je account te bevestigen en log daarna in.");}
+}
+async function signIn(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ authMessage("Bezig met inloggen...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){authMessage(error.message);return;}
+ currentUser=data.user;showPhone();
+}
+function authMessage(msg){document.getElementById("authmsg").textContent=msg;}
+function showPhone(){
+ document.getElementById("auth").style.display="none";
+ toast("Welkom bij WebPhone OS!");
+}
+db.auth.getSession().then(({data})=>{
+ if(data.session){currentUser=data.session.user;showPhone();}
+});
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){currentUser=null;goHome();document.getElementById("auth").style.display="flex";}
+});
+
+function openApp(name){
+ activeApp=name;
+ const home=document.getElementById("home");
+ const view=document.getElementById("appview");
+ home.style.display="none";view.style.display="block";
+ let html=`<div class="apphead"><button class="back" onclick="goHome()">‹</button><h2>${name}</h2></div>`;
+ if(name==="WhatsApp"){
+  html+=`<div class="panel"><h3>Chats</h3><p class="muted">Jouw WebPhone-gesprekken</p><input id="contact" placeholder="Naam van contact"><button class="action" onclick="newChat()">Nieuwe chat</button><div id="chatlist"></div></div><div class="panel"><p>Dit is de eigen WebPhone-chatomgeving. Berichten worden in een volgende bouwfase gekoppeld aan Supabase.</p></div>`;
+ }
+ if(name==="Snapchat"){
+  html+=`<div class="panel"><h3>Camera & Snaps</h3><p class="muted">Maak een foto met je camera.</p><video id="cameraVideo" autoplay playsinline></video><button class="action" onclick="startCamera()">Camera starten</button><button class="action" onclick="takeSnap()">Foto maken</button><canvas id="snapCanvas" style="display:none"></canvas><div id="snapResult"></div></div><div class="panel"><h3>Stories</h3><p>Je stories verschijnen hier zodra we accounts en opslag hebben aangesloten.</p></div>`;
+ }
+ if(name==="TikTok"){
+  html+=`<div class="panel" style="text-align:center;min-height:420px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:65px">♪</div><h2>WebTok</h2><p>Jouw eigen korte-video feed.</p><p class="muted">Video's kunnen hier straks worden geüpload en bekeken.</p><input id="videoFile" type="file" accept="video/*"><button class="action" onclick="previewVideo()">Video bekijken</button><div id="videoPreview"></div><button class="action" onclick="toast('Likes worden in een volgende fase toegevoegd')">♡ Like</button></div>`;
+ }
+ if(name==="Instellingen"){
+  html+=`<div class="panel"><h3>WebPhone-account</h3><p>${currentUser?.email||"Niet ingelogd"}</p><button class="action" onclick="signOut()">Uitloggen</button></div><div class="panel"><h3>Telefoon</h3><button class="action" onclick="changeWallpaper()">Verander achtergrond</button><p class="muted">WebPhone OS – eerste versie</p></div>`;
+ }
+ if(name==="Camera"){
+  html+=`<div class="panel"><h3>Camera</h3><video id="cameraVideo" autoplay playsinline></video><button class="action" onclick="startCamera()">Camera starten</button><button class="action" onclick="takeSnap()">Foto maken</button><canvas id="snapCanvas" style="display:none"></canvas><div id="snapResult"></div></div>`;
+ }
+ if(name==="Foto’s"){
+  html+=`<div class="panel"><h3>Foto's</h3><p>Upload een foto om hem op je telefoon te bekijken.</p><input type="file" accept="image/*" onchange="previewPhoto(event)"><div id="photoPreview"></div></div>`;
+ }
+ if(name==="Berichten"){
+  html+=`<div class="panel"><h3>Berichten</h3><p>Je WebPhone-berichten komen hier.</p><p class="muted">De berichtenservice bouwen we in een volgende fase.</p></div>`;
+ }
+ view.innerHTML=html;
+}
+function goHome(){
+ document.getElementById("home").style.display="flex";
+ document.getElementById("appview").style.display="none";
+ activeApp="";
+}
+function newChat(){
+ const name=document.getElementById("contact").value.trim();
+ if(!name)return toast("Vul eerst een naam in.");
+ const list=document.getElementById("chatlist");
+ const item=document.createElement("div");item.className="panel";item.textContent="💬 "+name;
+ list.appendChild(item);document.getElementById("contact").value="";
+}
+async function startCamera(){
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:true});
+  const video=document.getElementById("cameraVideo");
+  video.srcObject=stream;
+ }catch(e){toast("Camera niet beschikbaar. Controleer je browserrechten en HTTPS.");}
+}
+function takeSnap(){
+ const video=document.getElementById("cameraVideo");
+ if(!video||!video.videoWidth)return toast("Start eerst de camera.");
+ const canvas=document.getElementById("snapCanvas");
+ canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ canvas.getContext("2d").drawImage(video,0,0);
+ const img=document.createElement("img");
+ img.src=canvas.toDataURL("image/png");img.style.width="100%";img.style.borderRadius="15px";
+ document.getElementById("snapResult").replaceChildren(img);
+}
+function previewVideo(){
+ const file=document.getElementById("videoFile").files[0];
+ if(!file)return toast("Kies eerst een video.");
+ const video=document.createElement("video");video.controls=true;video.src=URL.createObjectURL(file);
+ video.style.width="100%";document.getElementById("videoPreview").replaceChildren(video);
+}
+function previewPhoto(event){
+ const file=event.target.files[0];if(!file)return;
+ const img=document.createElement("img");img.src=URL.createObjectURL(file);img.style.width="100%";img.style.borderRadius="15px";
+ document.getElementById("photoPreview").replaceChildren(img);
+}
+function changeWallpaper(){
+ document.querySelector(".phone").style.background="linear-gradient(145deg,#102d40,#286b83,#9b70a5)";
+ toast("Nieuwe achtergrond ingesteld!");
+}
+async function signOut(){
+ await db.auth.signOut();
+ document.getElementById("auth").style.display="flex";
+ goHome();
+}
+</script>
+</body>
+</html>
