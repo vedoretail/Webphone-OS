@@ -3,10 +3,10 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17132e">
 <title>WebPhone OS</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
@@ -14,26 +14,33 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-se
 button,input{font:inherit}
 button{cursor:pointer}
 #phone{position:relative;width:min(100vw,402px);height:100dvh;max-height:874px;margin:auto;overflow:hidden;background:#17132e}
-#wallpaper{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 12% 35%,#9c7bc5 0,transparent 42%),radial-gradient(ellipse at 90% 82%,#9878c9 0,transparent 36%),linear-gradient(140deg,#17132e,#31274e 50%,#11194f)}
+#wallpaper{position:absolute;inset:0;background:radial-gradient(ellipse at 12% 35%,#9c7bc5 0,transparent 42%),radial-gradient(ellipse at 90% 82%,#9878c9 0,transparent 36%),linear-gradient(140deg,#17132e,#31274e 50%,#11194f);overflow:hidden}
 #wallpaper:before{content:"";position:absolute;width:120%;height:75%;left:-35%;top:38%;border-radius:50%;transform:rotate(-35deg);background:linear-gradient(145deg,#7185d5,#252c78 75%);border:2px solid #9a8bda;box-shadow:inset 0 0 55px #141b58}
 #wallpaper:after{content:"";position:absolute;width:76%;height:112%;right:-26%;top:-23%;border-radius:50%;transform:rotate(-12deg);background:linear-gradient(145deg,#17132e,#59467e 70%,#a78bca);border:2px solid #7666b8;box-shadow:inset 0 0 50px #17112d}
 #status{position:absolute;z-index:30;top:0;left:0;right:0;height:48px;padding:10px 24px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:650;text-shadow:0 1px 5px #222;pointer-events:none}
 #statusRight{display:flex;align-items:center;gap:7px}
-#battery{display:flex;align-items:center;gap:2px}
 #batteryNum{background:#e8d34a;color:#111;padding:2px 5px;border-radius:5px;font-size:14px}
-#batteryBody{width:3px;height:9px;background:#aaa;border-radius:0 3px 3px 0}
 #island{position:absolute;z-index:35;top:10px;left:50%;transform:translateX(-50%);width:116px;height:32px;border-radius:22px;background:#030303}
-#lock,#passcode{position:absolute;z-index:40;inset:0;color:white}
-#lockDate{position:absolute;top:145px;width:100%;text-align:center;font-size:20px;font-weight:650;text-shadow:0 2px 8px #222}
-#lockTime{position:absolute;top:183px;width:100%;text-align:center;font-size:clamp(75px,24vw,105px);font-weight:250;letter-spacing:-5px;color:#f0e5ff;text-shadow:0 3px 9px #fff3}
+.screen{position:absolute;z-index:40;inset:0;display:none}
+#auth{padding:95px 25px 25px;background:linear-gradient(150deg,#1d1738,#49396d 70%,#141b4f);overflow:auto}
+.authLogo{font-size:44px;text-align:center;margin-bottom:12px}
+#auth h1{text-align:center;font-size:29px}
+#auth p{text-align:center;color:#ddd;font-size:14px}
+.authInput{width:100%;padding:15px;border:1px solid #ffffff35;border-radius:13px;background:#ffffff20;color:white;margin:7px 0;outline:none}
+.authInput::placeholder{color:#ddd}
+.primary{border:0;background:#1685f7;color:white;padding:13px 17px;border-radius:13px;font-weight:650}
+.authButton{width:100%;margin-top:12px}
+.linkButton{background:none;border:0;color:white;text-decoration:underline;margin-top:16px;width:100%}
+#lock{z-index:45}
+#lockDate{position:absolute;top:145px;width:100%;text-align:center;font-size:20px;font-weight:650}
+#lockTime{position:absolute;top:183px;width:100%;text-align:center;font-size:clamp(75px,24vw,105px);font-weight:250;letter-spacing:-5px;color:#f0e5ff}
 #lockBottom{position:absolute;bottom:48px;left:0;right:0;display:flex;justify-content:space-around}
 .lockCircle{width:60px;height:60px;border-radius:50%;border:1px solid #ffffff55;background:#ffffff25;backdrop-filter:blur(20px);color:white;display:grid;place-items:center}
 .lockCircle svg{width:30px;height:30px;fill:white}
 #swipeHint{position:absolute;bottom:116px;width:100%;text-align:center;font-size:12px;opacity:.65}
-.homeIndicator{position:absolute;z-index:90;bottom:8px;left:50%;transform:translateX(-50%);width:135px;height:5px;background:white;border-radius:10px}
-#passcode{display:none}
+#passcode{z-index:50}
 #passIsland{position:absolute;top:17px;left:50%;transform:translateX(-50%);width:205px;height:55px;border-radius:35px;background:#000;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:25px}
-#passcode h2{position:absolute;top:145px;left:0;right:0;text-align:center;font-size:21px;font-weight:650}
+#passcode h2{position:absolute;top:145px;left:0;right:0;text-align:center;font-size:21px}
 #dots{position:absolute;top:218px;left:0;right:0;display:flex;justify-content:center;gap:25px}
 .dot{width:13px;height:13px;border:2px solid white;border-radius:50%}
 .dot.filled{background:white}
@@ -44,7 +51,8 @@ button{cursor:pointer}
 .key:active{background:#ffffff60;transform:scale(.96)}
 #passBottom{position:absolute;bottom:47px;left:28px;right:28px;display:flex;justify-content:space-between}
 #passBottom button{background:none;color:white;border:0;font-size:16px;font-weight:600}
-#home{display:none;position:absolute;z-index:10;inset:48px 0 100px;padding:22px 19px 10px}
+.homeIndicator{position:absolute;z-index:90;bottom:8px;left:50%;transform:translateX(-50%);width:135px;height:5px;background:white;border-radius:10px}
+#home{z-index:10;inset:48px 0 100px;padding:22px 19px 10px}
 .widget{height:142px;border-radius:27px;background:#ffffff28;backdrop-filter:blur(24px);padding:16px;margin-bottom:24px;border:1px solid #ffffff35;display:flex;justify-content:space-between}
 .widget small{opacity:.85}
 #temperature{font-size:45px;font-weight:300;margin-top:3px}
@@ -54,9 +62,9 @@ button{cursor:pointer}
 .icon{width:61px;height:61px;border-radius:16px;display:grid;place-items:center;overflow:hidden;box-shadow:0 5px 13px #0004;flex-shrink:0;background:#fff}
 .icon img{width:100%;height:100%;object-fit:cover}
 .icon svg{width:100%;height:100%}
-#dock{display:none;position:absolute;z-index:15;bottom:14px;left:15px;right:15px;height:82px;border-radius:28px;background:#ffffff32;backdrop-filter:blur(28px);align-items:center;justify-content:space-evenly;border:1px solid #ffffff35}
+#dock{z-index:15;bottom:14px;left:15px;right:15px;height:82px;border-radius:28px;background:#ffffff32;backdrop-filter:blur(28px);align-items:center;justify-content:space-evenly;border:1px solid #ffffff35}
 #dock .icon{width:56px;height:56px}
-#appview{display:none;position:absolute;z-index:20;inset:0;background:#f5f5f7;color:#111;overflow:hidden}
+#appview{z-index:20;background:#f5f5f7;color:#111;overflow:hidden}
 #appview.dark{background:#101014;color:white}
 #apphead{height:62px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700}
 #appbody{height:calc(100% - 62px);overflow:auto;padding:12px 16px 35px}
@@ -69,43 +77,63 @@ button{cursor:pointer}
 input{border:0;background:#eee;border-radius:12px;padding:12px;width:100%;color:#111;outline:none;margin:5px 0}
 .settingRow{display:flex;align-items:center;gap:12px;padding:13px 3px;border-bottom:1px solid #ddd}
 .settingIcon{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:white}
-.photoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.photoGrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
+#toast{display:none;position:absolute;z-index:100;top:58px;left:15px;right:15px;text-align:center;background:#222;color:white;padding:12px;border-radius:14px}
+#feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;background:#050505}
+.feedVideo{height:100%;min-height:100%;position:relative;scroll-snap-align:start;background:#111;overflow:hidden}
+.feedVideo video{width:100%;height:100%;object-fit:cover}
+.feedOverlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 55%,#0009)}
+.feedText{position:absolute;bottom:42px;left:15px;color:white;max-width:75%;text-shadow:0 1px 5px #222}
+.feedActions{position:absolute;right:13px;bottom:100px;display:grid;gap:20px;color:white;text-align:center}
+.feedActions button{background:none;border:0;color:white;font-size:30px;text-shadow:0 2px 5px #000;padding:0}
+.feedActions small{display:block;font-size:12px}
+.feedTop{position:absolute;top:58px;left:0;right:0;display:flex;justify-content:center;gap:17px;color:white;z-index:2;text-shadow:0 2px 5px #222}
+.feedTop button{border:0;background:none;color:white;font-size:15px}
 #cameraVideo{width:100%;height:100%;object-fit:cover;background:#111}
 .cameraTop{position:absolute;top:65px;left:20px;right:20px;display:flex;justify-content:space-between;color:white}
 .cameraControls{position:absolute;bottom:45px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:28px}
 .shutter{width:75px;height:75px;border:6px solid white;border-radius:50%;background:#ffffff55}
-.chatBubble{padding:10px 13px;border-radius:17px;background:#e7e7eb;max-width:80%;margin:9px 0;color:#111}
+.photoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.photoGrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
+.chatBubble{padding:10px 13px;border-radius:17px;background:#e7e7eb;max-width:80%;margin:9px 0;color:#111;overflow-wrap:anywhere}
 .chatBubble.me{margin-left:auto;background:#1685f8;color:white}
 .chatInput{position:absolute;bottom:8px;left:12px;right:12px;display:flex;gap:6px;background:#fff;padding:7px;border-radius:25px}
 .chatInput input{margin:0;border-radius:20px}
-#toast{display:none;position:absolute;z-index:100;top:58px;left:15px;right:15px;text-align:center;background:#222;color:white;padding:12px;border-radius:14px}
+#chatMessages{height:calc(100% - 130px);overflow:auto;padding:10px}
+#videoPlayer{width:100%;aspect-ratio:16/9;background:#111;border-radius:12px}
+#videoPlayer iframe{width:100%;height:100%;border:0}
+.track{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #ddd}
+.track button{margin-left:auto}
 </style>
 </head>
-
 <body>
 <div id="phone">
 <div id="wallpaper"></div>
-
-<div id="status">
- <span>vodafone NL</span>
- <div id="statusRight">
-  <span>▮▮▮</span><span>5G</span>
-  <span id="battery"><span id="batteryNum">100</span><span id="batteryBody"></span></span>
- </div>
-</div>
+<div id="status"><span>vodafone NL</span><span id="statusRight">▮▮▮　5G　<span id="batteryNum">100</span></span></div>
 <div id="island"></div>
 
+<!-- ACCOUNT AANMAKEN / INLOGGEN -->
+<div id="auth" class="screen" style="display:block">
+ <div class="authLogo">◉</div>
+ <h1>WebPhone OS</h1>
+ <p id="authSubtitle">Maak een account aan om je telefoon te gebruiken.</p>
+ <input class="authInput" id="username" placeholder="Gebruikersnaam" autocomplete="username">
+ <input class="authInput" id="email" placeholder="E-mailadres" type="email" autocomplete="email">
+ <input class="authInput" id="password" placeholder="Wachtwoord" type="password" autocomplete="current-password">
+ <button class="primary authButton" id="authSubmit" onclick="submitAuth()">Account aanmaken</button>
+ <button class="linkButton" id="authSwitch" onclick="toggleAuthMode()">Ik heb al een account · Inloggen</button>
+ <p id="authMessage"></p>
+</div>
+
 <!-- VERGRENDELSCHERM -->
-<div id="lock">
+<div id="lock" class="screen">
  <div id="lockDate">Zo 29 nov</div>
  <div id="lockTime">21:53</div>
  <div id="swipeHint">Veeg omhoog om te ontgrendelen</div>
  <div id="lockBottom">
-  <button class="lockCircle" id="flashlightButton" onclick="toggleFlashlight()" aria-label="Zaklamp">
+  <button class="lockCircle" onclick="cameraFromLock()" aria-label="Zaklamp">
    <svg viewBox="0 0 24 24"><path d="M8 2h8v4l-1.2 2.2V21a1 1 0 0 1-1 1h-3.6a1 1 0 0 1-1-1V8.2L8 6V2zm2 2v1h4V4h-4zm1 8v5h2v-5h-2z"/></svg>
   </button>
-  <button class="lockCircle" onclick="openCameraFromLock()" aria-label="Camera">
+  <button class="lockCircle" onclick="cameraFromLock()" aria-label="Camera">
    <svg viewBox="0 0 24 24"><path d="M9 3 7.5 5H5a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-2.5L15 3H9zm3 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 2.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/></svg>
   </button>
  </div>
@@ -113,9 +141,9 @@ input{border:0;background:#eee;border-radius:12px;padding:12px;width:100%;color:
 </div>
 
 <!-- TOEGANGSCODE -->
-<div id="passcode">
+<div id="passcode" class="screen">
  <div id="passIsland"><span>🔒</span><span style="color:#80ef9b">◎</span></div>
- <h2>Voer toegangscode in</h2>
+ <h2 id="passTitle" style="position:absolute;top:145px;width:100%;text-align:center;font-size:21px">Voer toegangscode in</h2>
  <div id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
  <div id="lockError"></div>
  <div id="keypad">
@@ -130,48 +158,44 @@ input{border:0;background:#eee;border-radius:12px;padding:12px;width:100%;color:
   <button class="key" onclick="pressKey('9')">9<small>WXYZ</small></button>
   <div></div><button class="key" onclick="pressKey('0')">0</button><div></div>
  </div>
- <div id="passBottom">
-  <button onclick="toast('Noodoproepen zijn niet beschikbaar in deze demo')">Noodgeval</button>
-  <button onclick="hidePasscode()">Annuleer</button>
- </div>
+ <div id="passBottom"><button onclick="toast('Noodoproepen zijn niet beschikbaar')">Noodgeval</button><button onclick="cancelPasscode()">Annuleer</button></div>
  <div class="homeIndicator"></div>
 </div>
 
 <!-- BEGINSCHERM -->
-<div id="home">
+<div id="home" class="screen" style="inset:48px 0 100px;padding:22px 19px 10px">
  <div class="widget">
-  <div>
-   <small id="day">ZO 29 NOVEMBER</small>
-   <div id="temperature">--°</div>
-   <div id="weatherText">Almelo</div>
-   <small id="weatherRange">Weer ophalen...</small>
-  </div>
+  <div><small id="day">ZO 29 NOVEMBER</small><div id="temperature">--°</div><div id="weatherText">Almelo</div><small id="weatherRange">Weer ophalen...</small></div>
   <div id="weatherIcon">☀️</div>
  </div>
  <div class="apps" id="appGrid"></div>
 </div>
-<div id="dock"></div>
+<div id="dock" class="screen" style="display:none;position:absolute"></div>
 
 <!-- APPS -->
-<div id="appview">
- <div id="apphead">
-  <button class="back" onclick="goHome()">‹ Home</button>
-  <span id="apptitle">App</span>
-  <span style="width:55px"></span>
- </div>
+<div id="appview" class="screen">
+ <div id="apphead"><button class="back" onclick="goHome()">‹ Home</button><span id="apptitle">App</span><button class="back" onclick="goHome()">✕</button></div>
  <div id="appbody"></div>
 </div>
 <div id="toast"></div>
+<div class="homeIndicator" id="appIndicator" style="display:none"></div>
 </div>
 
 <script>
-const PASSCODE="1234";
-let entered="";
-let cameraStream=null;
-let flashlightOn=false;
+const SUPABASE_URL="https://ocyjjmxpkzilfusnjvsu.supabase.co";
+const SUPABASE_KEY="sb_publishable_wBgF8rYL6GEbIhjJHaN0fA_awFAgCTr";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null,authMode="signup",entered="",passTarget="home";
+let cameraStream=null,currentChat=null,currentChatApp="whatsapp";
 let photos=JSON.parse(localStorage.getItem("webphone_photos")||"[]");
-let chats=JSON.parse(localStorage.getItem("webphone_chats")||'{"Alex":["Hey!"],"Sam":["Wat doe je?"]}');
+let liked=JSON.parse(localStorage.getItem("webphone_likes")||"{}");
+let chatTimer=null,deviceId=localStorage.getItem("webphone_device_id");
+if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("webphone_device_id",deviceId)}
+let pin=localStorage.getItem("webphone_pin")||"1234";
+let appTheme=localStorage.getItem("webphone_theme")||"glass";
 const $=id=>document.getElementById(id);
+const appNames={tiktok:"TikTok",snap:"Snapchat",photos:"Foto’s",camera:"Camera",youtube:"YouTube",store:"App Store",spotify:"Spotify",magister:"Magister",whatsapp:"WhatsApp",safari:"Safari",settings:"Instellingen",phone:"Telefoon",messages:"Berichten",music:"Muziek"};
 
 const apps=[
  {id:"tiktok",name:"TikTok",bg:"#111",symbol:"♪",store:"835599320"},
@@ -188,63 +212,137 @@ const apps=[
 ];
 
 function nativeIcon(id){
- const start='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
- if(id==="settings")return start+'<path d="M43 7h14l3 11 9 4 10-6 10 10-6 10 4 9 11 3v14l-11 3-4 9 6 10-10 10-10-6-9 4-3 11H43l-3-11-9-4-10 6-10-10 6-10-4-9-11-3V48l11-3 4-9-6-10 10-10 10 6 9-4z" fill="#ddd"/><circle cx="50" cy="50" r="17" fill="#555"/><circle cx="50" cy="50" r="9" fill="#aaa"/></svg>';
- if(id==="photos")return start+'<g transform="translate(50 50)">'+[0,60,120,180,240,300].map((r,i)=>`<ellipse transform="rotate(${r})" cx="0" cy="-19" rx="14" ry="25" fill="${["#f44e75","#ff9c36","#e9d74b","#54c76a","#37a8ee","#9469ed"][i]}"/>`).join("")+'<circle r="9" fill="white"/></g></svg>';
- if(id==="camera")return start+'<rect x="10" y="27" width="80" height="52" rx="11" fill="#bbb"/><path d="M29 27l7-10h28l8 10" fill="#999"/><circle cx="50" cy="52" r="20" fill="#444"/><circle cx="50" cy="52" r="14" fill="#111"/><circle cx="50" cy="52" r="8" fill="#397da3"/></svg>';
- if(id==="safari")return start+'<circle cx="50" cy="50" r="46" fill="#eaf7ff"/><circle cx="50" cy="50" r="39" fill="#278fe8"/><path d="M50 10L63 47L50 90L37 53Z" fill="#fff"/><path d="M50 10L44 53L50 90L56 47Z" fill="#ee3348"/></svg>';
- if(id==="store")return start+'<rect width="100" height="100" rx="22" fill="#1685ee"/><path d="M31 70L57 25M49 25l26 45M23 58h54" stroke="white" stroke-width="8" stroke-linecap="round" fill="none"/></svg>';
+ const s='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
+ if(id==="settings")return s+'<path d="M43 7h14l3 11 9 4 10-6 10 10-6 10 4 9 11 3v14l-11 3-4 9 6 10-10 10-10-6-9 4-3 11H43l-3-11-9-4-10 6-10-10 6-10-4-9-11-3V48l11-3 4-9-6-10 10-10 10 6 9-4z" fill="#ddd"/><circle cx="50" cy="50" r="17" fill="#555"/><circle cx="50" cy="50" r="9" fill="#aaa"/></svg>';
+ if(id==="photos")return s+'<g transform="translate(50 50)">'+[0,60,120,180,240,300].map((r,i)=>`<ellipse transform="rotate(${r})" cx="0" cy="-19" rx="14" ry="25" fill="${["#f44e75","#ff9c36","#e9d74b","#54c76a","#37a8ee","#9469ed"][i]}"/>`).join("")+'<circle r="9" fill="white"/></g></svg>';
+ if(id==="camera")return s+'<rect x="10" y="27" width="80" height="52" rx="11" fill="#bbb"/><path d="M29 27l7-10h28l8 10" fill="#999"/><circle cx="50" cy="52" r="20" fill="#444"/><circle cx="50" cy="52" r="14" fill="#111"/><circle cx="50" cy="52" r="8" fill="#397da3"/></svg>';
+ if(id==="safari")return s+'<circle cx="50" cy="50" r="46" fill="#eaf7ff"/><circle cx="50" cy="50" r="39" fill="#278fe8"/><path d="M50 10L63 47L50 90L37 53Z" fill="#fff"/><path d="M50 10L44 53L50 90L56 47Z" fill="#ee3348"/></svg>';
+ if(id==="store")return s+'<rect width="100" height="100" rx="22" fill="#1685ee"/><path d="M31 70L57 25M49 25l26 45M23 58h54" stroke="white" stroke-width="8" stroke-linecap="round" fill="none"/></svg>';
+ if(id==="phone")return s+'<rect width="100" height="100" rx="23" fill="#25c65a"/><path d="M30 19c-5 0-10 7-10 14 0 23 25 48 48 48 7 0 14-5 14-10l-2-9-17-8-8 9c-9-4-15-10-19-19l9-8-8-17z" fill="white"/></svg>';
+ if(id==="messages")return s+'<rect width="100" height="100" rx="23" fill="#25c65a"/><path d="M19 26q0-9 10-9h42q10 0 10 9v32q0 10-10 10H43L25 82V68q-6-2-6-10z" fill="white"/></svg>';
  return "";
 }
-function iconHTML(a){
- const svg=nativeIcon(a.id);
- return `<div class="icon" id="icon-${a.id}" style="background:${a.bg};color:white">${svg||`<span style="font-size:30px;font-weight:700">${a.symbol||""}</span>`}</div>`;
-}
-
+function iconHTML(a){return `<div class="icon" id="icon-${a.id}" style="background:${a.bg};color:white">${nativeIcon(a.id)||`<span style="font-size:30px;font-weight:700">${a.symbol||""}</span>`}</div>`}
 $("appGrid").innerHTML=apps.map(a=>`<div class="app" onclick="openApp('${a.id}')">${iconHTML(a)}<span>${a.name}</span></div>`).join("");
+const dockApps=[{id:"phone"},{id:"safari"},{id:"messages"},{id:"music"}];
+$("dock").innerHTML=dockApps.map(a=>`<div onclick="openApp('${a.id}')"><div class="icon" style="background:${a.id==="safari"?"white":a.id==="phone"||a.id==="messages"?"#25c65a":"#d83b76"}">${nativeIcon(a.id)||'<span style="font-size:30px;color:white">♫</span>'}</div></div>`).join("");
 
-const dockApps=[
- {id:"phone",emoji:"☎",bg:"#24c65b"},
- {id:"safari",emoji:"",bg:"#fff"},
- {id:"messages",emoji:"●",bg:"#24c65b"},
- {id:"music",emoji:"♫",bg:"#d83b76"}
-];
-$("dock").innerHTML=dockApps.map(a=>`<div onclick="openApp('${a.id}')"><div class="icon" style="background:${a.bg}">${a.id==="safari"?nativeIcon("safari"):`<span style="font-size:30px;color:white">${a.emoji}</span>`}</div></div>`).join("");
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2300)}
+function showOnly(id){document.querySelectorAll(".screen").forEach(x=>x.style.display="none");$(id).style.display="block"}
+function toggleAuthMode(){
+ authMode=authMode==="signup"?"login":"signup";
+ $("username").style.display=authMode==="signup"?"block":"none";
+ $("authSubmit").textContent=authMode==="signup"?"Account aanmaken":"Inloggen";
+ $("authSwitch").textContent=authMode==="signup"?"Ik heb al een account · Inloggen":"Nieuw account aanmaken";
+ $("authSubtitle").textContent=authMode==="signup"?"Maak een account aan om je telefoon te gebruiken.":"Log in op je WebPhone-account.";
+ $("authMessage").textContent="";
+}
+async function submitAuth(){
+ const email=$("email").value.trim(),password=$("password").value,username=$("username").value.trim();
+ $("authSubmit").disabled=true;$("authMessage").textContent="Even wachten...";
+ try{
+  let result;
+  if(authMode==="signup"){
+   if(!username)throw Error("Vul een gebruikersnaam in.");
+   if(username.length<3)throw Error("Gebruikersnaam moet minimaal 3 tekens zijn.");
+   result=await sb.auth.signUp({email,password,options:{data:{username}}});
+   if(result.error)throw result.error;
+   if(!result.data.session){
+    $("authMessage").textContent="Account aangemaakt. Bevestig eerst je e-mailadres via de e-mail die je ontvangt. Log daarna in.";
+    return;
+   }
+   currentUser=result.data.user;
+   await createUserProfile(username);
+  }else{
+   result=await sb.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   currentUser=result.data.user;
+   await ensureUserProfile();
+  }
+  await saveDevice();
+  showOnly("passcode");
+  $("passTitle").textContent="Stel je toegangscode in";
+  if(localStorage.getItem("webphone_pin"))$("passTitle").textContent="Voer toegangscode in";
+ }catch(e){$("authMessage").textContent=e.message||"Inloggen mislukt."}
+ finally{$("authSubmit").disabled=false}
+}
+async function createUserProfile(username){
+ const {error}=await sb.from("app_users").upsert({id:currentUser.id,username},{onConflict:"id"});
+ if(error)throw error;
+}
+async function ensureUserProfile(){
+ const {data,error}=await sb.from("app_users").select("id").eq("id",currentUser.id).maybeSingle();
+ if(error)throw error;
+ if(!data)await createUserProfile(currentUser.user_metadata?.username||"gebruiker");
+}
+async function saveDevice(){
+ const row={user_id:currentUser.id,device_id:deviceId,device_name:navigator.userAgent.includes("iPad")?"iPad":"WebPhone apparaat",theme:appTheme,updated_at:new Date().toISOString()};
+ const {error}=await sb.from("device_settings").upsert(row,{onConflict:"user_id,device_id"});
+ if(error)console.warn("Device opslag:",error.message);
+}
+async function checkSession(){
+ const {data}=await sb.auth.getSession();
+ if(data.session){
+  currentUser=data.session.user;
+  try{await ensureUserProfile();await saveDevice()}catch(e){console.warn(e)}
+  showOnly("passcode");
+  $("passTitle").textContent="Voer toegangscode in";
+ }else showOnly("auth");
+}
+checkSession();
 
-function showPasscode(){
- $("lock").style.display="none";
- $("passcode").style.display="block";
- entered="";
- updateDots();
+let passMode="unlock";
+function showPasscode(target="home",mode="unlock"){
+ passTarget=target;passMode=mode;entered="";
+ $("passTitle").textContent=mode==="change"?"Kies een nieuwe toegangscode":"Voer toegangscode in";
+ $("lockError").textContent="";updateDots();showOnly("passcode");
 }
-function hidePasscode(){
- $("passcode").style.display="none";
- $("lock").style.display="block";
- entered="";
- updateDots();
-}
-function updateDots(){
- document.querySelectorAll("#dots .dot").forEach((d,i)=>d.classList.toggle("filled",i<entered.length));
-}
+function updateDots(){document.querySelectorAll("#dots .dot").forEach((d,i)=>d.classList.toggle("filled",i<entered.length))}
 function pressKey(k){
  if(entered.length>=4)return;
- entered+=k;
- updateDots();
+ entered+=k;updateDots();
  if(entered.length===4){
-  if(entered===PASSCODE){
-   $("passcode").style.display="none";
-   $("home").style.display="block";
-   $("dock").style.display="flex";
+  if(passMode==="change"){
+   pin=entered;localStorage.setItem("webphone_pin",pin);
+   entered="";toast("Toegangscode gewijzigd");openApp("settings");return;
+  }
+  if(entered===pin){
+   entered="";
+   if(passTarget==="camera"){openCameraOnly();return}
+   showOnly("home");$("dock").style.display="flex";
   }else{
    $("lockError").textContent="Onjuiste toegangscode";
    setTimeout(()=>{entered="";updateDots();$("lockError").textContent=""},800);
   }
  }
 }
+function cancelPasscode(){
+ if(currentUser){showOnly("lock")}else showOnly("auth");
+}
+function goHome(){
+ stopCamera();
+ $("appview").style.display="none";
+ $("home").style.display="block";
+ $("dock").style.display="flex";
+ $("appIndicator").style.display="none";
+ if(chatTimer)clearInterval(chatTimer);
+}
+function lockPhone(){
+ $("home").style.display="none";$("dock").style.display="none";
+ $("appview").style.display="none";showOnly("lock");
+}
+function cameraFromLock(){
+ if(!currentUser){showOnly("auth");return}
+ showPasscode("camera","unlock");
+}
+function openCameraOnly(){
+ $("home").style.display="none";$("dock").style.display="none";
+ openApp("camera");
+}
 let touchY=0;
 $("lock").addEventListener("touchstart",e=>touchY=e.touches[0].clientY);
-$("lock").addEventListener("touchend",e=>{if(touchY-e.changedTouches[0].clientY>40)showPasscode()});
-$("lock").addEventListener("click",e=>{if(e.target.id==="lock"||e.target.id==="swipeHint")showPasscode()});
+$("lock").addEventListener("touchend",e=>{if(touchY-e.changedTouches[0].clientY>40)showPasscode("home")});
+$("lock").addEventListener("click",e=>{if(e.target.id==="lock"||e.target.id==="swipeHint")showPasscode("home")});
 
 function updateClock(){
  const d=new Date();
@@ -255,68 +353,43 @@ function updateClock(){
 }
 updateClock();setInterval(updateClock,10000);
 
-function toast(message){
- $("toast").textContent=message;
- $("toast").style.display="block";
- setTimeout(()=>$("toast").style.display="none",2200);
-}
-function toggleFlashlight(){
- flashlightOn=!flashlightOn;
- $("flashlightButton").style.background=flashlightOn?"#ffffff85":"#ffffff25";
- toast(flashlightOn?"Zaklamp ingeschakeld":"Zaklamp uitgeschakeld");
-}
-function stopCamera(){
- if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
-}
-function goHome(){
- stopCamera();
- $("appview").style.display="none";
- $("home").style.display="block";
- $("dock").style.display="flex";
-}
 function openApp(id){
+ if(!currentUser){showOnly("auth");return}
  stopCamera();
- $("home").style.display="none";
- $("dock").style.display="none";
- $("appview").style.display="block";
+ if(chatTimer)clearInterval(chatTimer);
+ $("home").style.display="none";$("dock").style.display="none";
+ $("appview").style.display="block";$("appIndicator").style.display="block";
  $("appview").classList.toggle("dark",["tiktok","snap","spotify"].includes(id));
- $("apphead").style.display="flex";
- $("appbody").className="";
+ $("apphead").style.display="flex";$("appbody").className="";
+ $("apptitle").textContent=appNames[id]||id;
  $("appbody").innerHTML="";
- const names={phone:"Telefoon",messages:"Berichten",music:"Muziek"};
- $("apptitle").textContent=apps.find(a=>a.id===id)?.name||names[id]||id;
- const pages={tiktok:showTikTok,snap:showSnap,photos:showPhotos,camera:showCamera,youtube:showYouTube,store:showStore,spotify:showSpotify,magister:showMagister,whatsapp:showWhatsApp,safari:showSafari,settings:showSettings,phone:showPhone,messages:showMessages,music:showMusic};
+ const pages={tiktok:showTikTok,snap:()=>showMessaging("snap"),photos:showPhotos,camera:showCamera,youtube:showYouTube,store:showStore,spotify:showSpotify,magister:showMagister,whatsapp:()=>showMessaging("whatsapp"),safari:showSafari,settings:showSettings,phone:showPhone,messages:()=>showMessaging("whatsapp"),music:showSpotify};
  if(pages[id])pages[id]();
 }
-function openCameraFromLock(){
- $("lock").style.display="none";
- $("home").style.display="none";
- $("dock").style.display="none";
- openApp("camera");
-}
+function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}}
 
 function showSettings(){
  $("appbody").innerHTML=`
- <div class="panel" style="display:flex;align-items:center;gap:13px"><div class="icon" style="width:55px;height:55px">${nativeIcon("settings")}</div><div><b>WebPhone</b><div class="muted">Apple-achtige instellingen</div></div></div>
+ <div class="panel" style="display:flex;align-items:center;gap:13px"><div class="icon" style="width:55px;height:55px">${nativeIcon("settings")}</div><div><b>${currentUser?.user_metadata?.username||currentUser?.email||"WebPhone"}</b><div class="muted">Apple-achtige instellingen</div></div></div>
  <div class="panel">
-  <div class="settingRow"><div class="settingIcon" style="background:#1685ef">✈</div>Vliegtuigmodus</div>
-  <div class="settingRow"><div class="settingIcon" style="background:#1685ef">◉</div>Wifi <span style="margin-left:auto">Verbonden</span></div>
-  <div class="settingRow"><div class="settingIcon" style="background:#24b85a">▰</div>Batterij <span style="margin-left:auto">100%</span></div>
-  <div class="settingRow"><div class="settingIcon" style="background:#777">🔔</div>Berichtgeving</div>
-  <div class="settingRow"><div class="settingIcon" style="background:#777">🔊</div>Horen en voelen</div>
-  <div class="settingRow"><div class="settingIcon" style="background:#777">🌙</div>Focus</div>
+ <div class="settingRow"><div class="settingIcon" style="background:#1685ef">✈</div>Vliegtuigmodus</div>
+ <div class="settingRow"><div class="settingIcon" style="background:#1685ef">◉</div>Wifi <span style="margin-left:auto">Verbonden</span></div>
+ <div class="settingRow"><div class="settingIcon" style="background:#24b85a">▰</div>Batterij <span style="margin-left:auto">100%</span></div>
+ <div class="settingRow"><div class="settingIcon" style="background:#777">🔔</div>Berichtgeving</div>
+ <div class="settingRow"><div class="settingIcon" style="background:#777">🔊</div>Horen en voelen</div>
  </div>
  <div class="panel"><h3>Weergave</h3><button class="secondary" onclick="setTheme('glass')">Glass</button><button class="secondary" onclick="setTheme('dark')">Dark</button><button class="secondary" onclick="setTheme('color')">Color</button></div>
- <div class="panel"><h3>Toegangscode</h3><p class="muted">Toegangscode is ingesteld.</p><button class="action" onclick="toast('De toegangscode is 1234')">Toon toegangscode</button></div>
- <div class="panel"><h3>Over WebPhone OS</h3><p>Versie 1.0</p></div>`;
+ <div class="panel"><h3>Toegangscode</h3><p class="muted">Wijzig de viercijferige toegangscode.</p><button class="action" onclick="showPasscode('home','change')">Wijzig toegangscode</button></div>
+ <div class="panel"><h3>Account en apparaat</h3><p class="muted">Dit apparaat heeft een eigen opslagrecord in Supabase.</p><p class="muted">Apparaat-ID: ${deviceId.slice(0,8)}…</p><button class="action" onclick="saveDevice().then(()=>toast('Apparaatinstellingen opgeslagen'))">Synchroniseer apparaat</button><button class="secondary" onclick="signOut()">Uitloggen</button></div>
+ <div class="panel"><h3>Over WebPhone OS</h3><p>Versie 2.0</p></div>`;
 }
 function setTheme(t){
- document.querySelectorAll(".icon").forEach(x=>{
-  x.style.filter=t==="dark"?"brightness(.72)":t==="glass"?"saturate(.8)":"none";
-  x.style.borderRadius=t==="glass"?"20px":"16px";
- });
- localStorage.setItem("webphone_theme",t);
- toast("Weergave aangepast");
+ appTheme=t;localStorage.setItem("webphone_theme",t);
+ document.querySelectorAll(".icon").forEach(x=>{x.style.filter=t==="dark"?"brightness(.72)":t==="glass"?"saturate(.8)":"none";x.style.borderRadius=t==="glass"?"20px":"16px"});
+ saveDevice();toast("Weergave aangepast");
+}
+async function signOut(){
+ await sb.auth.signOut();currentUser=null;stopCamera();showOnly("auth");toggleAuthMode();toast("Uitgelogd");
 }
 
 function showPhotos(){
@@ -324,119 +397,163 @@ function showPhotos(){
  renderPhotos();
 }
 function uploadPhotos(files){
- [...files].forEach(f=>{
-  const r=new FileReader();
-  r.onload=()=>{photos.unshift(r.result);savePhotos();renderPhotos()};
-  r.readAsDataURL(f);
- });
+ [...files].forEach(f=>{const r=new FileReader();r.onload=()=>{photos.unshift(r.result);savePhotos();renderPhotos()};r.readAsDataURL(f)});
 }
-function savePhotos(){
- try{localStorage.setItem("webphone_photos",JSON.stringify(photos))}
- catch(e){toast("Opslag vol. Verwijder enkele foto's.")}
-}
+function savePhotos(){try{localStorage.setItem("webphone_photos",JSON.stringify(photos))}catch(e){toast("Opslag vol. Verwijder enkele foto's.")}}
 function renderPhotos(){
  const g=$("photoGrid");if(!g)return;
  g.innerHTML=photos.map((p,i)=>`<img src="${p}" onclick="viewPhoto(${i})">`).join("");
  $("photoEmpty").style.display=photos.length?"none":"block";
 }
-function viewPhoto(i){
- $("appbody").innerHTML=`<button class="secondary" onclick="showPhotos()">‹ Terug</button><img src="${photos[i]}" style="width:100%;margin-top:15px;border-radius:12px"><button class="action" onclick="deletePhoto(${i})">Verwijder foto</button>`;
-}
+function viewPhoto(i){$("appbody").innerHTML=`<button class="secondary" onclick="showPhotos()">‹ Terug</button><img src="${photos[i]}" style="width:100%;margin-top:15px;border-radius:12px"><button class="action" onclick="deletePhoto(${i})">Verwijder foto</button>`}
 function deletePhoto(i){photos.splice(i,1);savePhotos();showPhotos()}
 
 async function showCamera(){
- $("apphead").style.display="none";
- $("appbody").className="full";
- $("appbody").innerHTML=`
- <div style="position:absolute;inset:0;background:#111">
- <video id="cameraVideo" autoplay playsinline></video>
- <div class="cameraTop"><button class="secondary" onclick="goHome()">✕</button><b>FOTO</b><button class="secondary" onclick="toast('Flits niet beschikbaar')">⚡</button></div>
- <div class="cameraControls"><button class="secondary" onclick="openApp('photos')">▧</button><button class="shutter" onclick="takePhoto()"></button><button class="secondary" onclick="toast('Camera wisselen niet beschikbaar')">↻</button></div>
- <canvas id="cameraCanvas" hidden></canvas></div>`;
- try{
-  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
-  $("cameraVideo").srcObject=cameraStream;
- }catch(e){toast("Geef toestemming voor de camera. HTTPS vereist.")}
+ $("apphead").style.display="none";$("appbody").className="full";
+ $("appbody").innerHTML=`<div style="position:absolute;inset:0;background:#111"><video id="cameraVideo" autoplay playsinline></video><div class="cameraTop"><button class="secondary" onclick="goHome()">✕</button><b>FOTO</b><button class="secondary" onclick="toast('Flits niet beschikbaar')">⚡</button></div><div class="cameraControls"><button class="secondary" onclick="openApp('photos')">▧</button><button class="shutter" onclick="takePhoto()"></button><button class="secondary" onclick="toast('Camera wisselen niet beschikbaar')">↻</button></div><canvas id="cameraCanvas" hidden></canvas></div>`;
+ try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});$("cameraVideo").srcObject=cameraStream}
+ catch(e){toast("Geef toestemming voor de camera. HTTPS vereist.")}
 }
-async function takePhoto(){
+function takePhoto(){
  const v=$("cameraVideo"),c=$("cameraCanvas");
  if(!v||!v.videoWidth){toast("Camera nog niet klaar");return}
- c.width=v.videoWidth;c.height=v.videoHeight;
- c.getContext("2d").drawImage(v,0,0);
- photos.unshift(c.toDataURL("image/jpeg",.85));
- savePhotos();toast("Foto opgeslagen in Foto's");
+ c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+ photos.unshift(c.toDataURL("image/jpeg",.85));savePhotos();toast("Foto opgeslagen in Foto's");
 }
 
+/* TIKTOK: 40 SCROLLBARE DEMO-VIDEO'S */
+const demoVideos=[
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
+ "https://storage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4"
+];
 function showTikTok(){
  $("apphead").style.display="none";$("appbody").className="full";
- $("appbody").innerHTML=`<div style="height:100%;background:#080808;color:white;position:relative">
- <video src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
- <div style="position:absolute;top:48px;left:0;right:0;text-align:center">LIVE　 Vrienden　 <b>Voor jou</b></div>
- <div style="position:absolute;bottom:55px;left:15px"><b>@nature</b><p>Een mooie video 🌸</p><small>Originele audio</small></div>
- <div style="position:absolute;right:15px;bottom:110px;display:grid;gap:20px;text-align:center;font-size:26px"><span onclick="toast('Leuk gevonden')">♡</span><span onclick="toast('Reacties')">▢</span><span onclick="toast('Delen')">↗</span></div>
- <button class="action" style="position:absolute;top:90px;right:10px" onclick="openExternal('https://www.tiktok.com')">Echte TikTok</button></div>`;
+ $("appbody").innerHTML=`<div id="feed"><div class="feedTop"><button onclick="toast('Volgend')">Volgend</button><button style="font-weight:800;border-bottom:2px solid white">Voor jou</button></div>${Array.from({length:40},(_,i)=>`
+ <div class="feedVideo">
+ <video src="${demoVideos[i%demoVideos.length]}" muted loop playsinline controlslist="nodownload" preload="${i===0?"auto":"metadata"}"></video>
+ <div class="feedOverlay"></div>
+ <div class="feedText"><b>@webphone_creator${i+1}</b><p>${["Deze video is geweldig! ✨","Wat vind jij hiervan?","Even lekker scrollen 😎","Nieuwe video!","Volg voor meer!"][i%5]}</p><small>♬ Origineel geluid</small></div>
+ <div class="feedActions">
+ <button onclick="toggleLike(${i},this)"><span>${liked[i]?"❤️":"♡"}</span><small>${liked[i]?"Geliked":"Like"}</small></button>
+ <button onclick="toast('Reacties komen binnenkort')">▢<small>Reageren</small></button>
+ <button onclick="shareVideo(${i})">↗<small>Delen</small></button>
+ </div></div>`).join("")}</div>`;
+ const feed=$("feed");
+ const vids=[...feed.querySelectorAll("video")];
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+  const v=e.target;
+  if(e.isIntersecting){v.play().catch(()=>{});vids.forEach(other=>{if(other!==v)other.pause()})}
+  else v.pause();
+ }),{root:feed,threshold:.65});
+ vids.forEach(v=>observer.observe(v));
 }
-function showSnap(){
- $("appbody").innerHTML=`<div style="text-align:center;background:#ffeb00;color:#111;border-radius:20px;padding:25px"><div style="font-size:80px">👻</div><h2>Snapchat</h2></div><div class="panel"><button class="action" onclick="openApp('camera')">📷 Camera openen</button><button class="secondary" onclick="openExternal('https://web.snapchat.com')">Open Snapchat Web</button></div>`;
+function toggleLike(i,btn){
+ liked[i]=!liked[i];localStorage.setItem("webphone_likes",JSON.stringify(liked));
+ btn.querySelector("span").textContent=liked[i]?"❤️":"♡";
+ btn.querySelector("small").textContent=liked[i]?"Geliked":"Like";
 }
+function shareVideo(i){if(navigator.share)navigator.share({title:"WebPhone video",text:"Bekijk video "+(i+1)}).catch(()=>{});else toast("Delen is niet beschikbaar in deze browser")}
+
+/* YOUTUBE */
+const ytVideos=[
+ ["jfKfPfyJRdk","Lofi hip hop radio"],
+ ["dQw4w9WgXcQ","Never Gonna Give You Up"],
+ ["kJQP7kiw5Fk","Luis Fonsi - Despacito"],
+ ["9bZkp7q19f0","PSY - Gangnam Style"],
+ ["fJ9rUzIMcZQ","Queen - Bohemian Rhapsody"],
+ ["CevxZvSJLk8","Katy Perry - Roar"]
+];
 function showYouTube(){
- $("appbody").innerHTML=`<h2>YouTube</h2><input id="ytq" placeholder="Zoeken op YouTube"><button class="action" onclick="ytSearch()">Zoek</button><div class="panel"><div id="ytPlayer" style="width:100%;aspect-ratio:16/9;background:#111;border-radius:12px;overflow:hidden"></div><h3 id="ytTitle">Aanbevolen video</h3></div><button class="action" onclick="openExternal('https://www.youtube.com')">Open YouTube</button>`;
- playYT("jfKfPfyJRdk","Lofi hip hop radio");
+ $("appbody").innerHTML=`<h2>YouTube</h2><input id="ytq" placeholder="Zoeken op YouTube"><button class="action" onclick="ytSearch()">Zoek video's</button><div id="ytResults"></div><button class="secondary" onclick="openExternal('https://www.youtube.com')">Open YouTube</button>`;
+ $("ytResults").innerHTML=ytVideos.map((v,i)=>`<div class="panel" onclick="playYT('${v[0]}','${v[1].replace(/'/g,"")}')"><b>▶ ${v[1]}</b><div class="muted">Tik om af te spelen</div></div>`).join("")+`<div class="panel"><div id="videoPlayer"></div><b id="ytTitle">Kies een video</b></div>`;
 }
 function playYT(id,title){
- $("ytPlayer").innerHTML=`<iframe width="100%" height="100%" src="https://www.youtube-nocookie.com/embed/${id}" frameborder="0" allowfullscreen></iframe>`;
+ const p=$("videoPlayer");if(!p)return;
+ p.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe>`;
  $("ytTitle").textContent=title;
 }
-function ytSearch(){let q=$("ytq").value.trim();if(q)openExternal("https://www.youtube.com/results?search_query="+encodeURIComponent(q))}
-function showStore(){
- $("appbody").innerHTML=`<h2>App Store</h2><input placeholder="Zoek apps"><div class="panel">Ontdek nieuwe apps</div><button class="action" onclick="openExternal('https://www.apple.com/app-store/')">Open App Store</button>`;
-}
+function ytSearch(){const q=$("ytq").value.trim();if(q)openExternal("https://www.youtube.com/results?search_query="+encodeURIComponent(q))}
+
+/* SPOTIFY */
+const playlists=[
+ ["37i9dQZF1DXcBWIGoYBM5M","Today's Top Hits"],
+ ["37i9dQZF1DX0XUsuxWHRQd","RapCaviar"],
+ ["37i9dQZF1DX4JAvHpjipBk","New Music Friday"],
+ ["37i9dQZF1DX10zKzsJ2jva","Viral Hits"],
+ ["37i9dQZF1DX4dyzvuaRJ0n","mint"],
+ ["37i9dQZF1DX4sWSpwq3LiO","Chill Hits"]
+];
 function showSpotify(){
- $("appbody").innerHTML=`<h2>Goedemiddag</h2><div class="panel" style="background:#1ed760;color:#111"><h2>♫ Spotify</h2><p>Je muziek, altijd bij je.</p></div><iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M" width="100%" height="300" frameborder="0" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture"></iframe><button class="action" onclick="openExternal('https://open.spotify.com')">Open Spotify</button>`;
+ $("appbody").innerHTML=`<h2>Goedemiddag</h2><input id="spq" placeholder="Zoek nummers of artiesten"><button class="action" onclick="spotifySearch()">Zoek op Spotify</button><h3>Playlists</h3>${playlists.map(p=>`<div class="panel" onclick="playPlaylist('${p[0]}','${p[1]}')">♫ ${p[1]}</div>`).join("")}<div class="panel"><h3 id="spTitle">Kies een playlist</h3><iframe id="spPlayer" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M" width="100%" height="380" frameborder="0" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture"></iframe></div><button class="action" onclick="openExternal('https://open.spotify.com')">Open Spotify</button>`;
 }
-function showMagister(){
- $("appbody").innerHTML=`<div class="panel" style="text-align:center"><h1 style="color:#1675c9">M</h1><h2>Magister</h2><p class="muted">Leerlingomgeving</p></div><button class="action" onclick="openExternal('https://www.magister.net')">Open echte Magister</button>`;
+function playPlaylist(id,title){$("spTitle").textContent=title;$("spPlayer").src="https://open.spotify.com/embed/playlist/"+id}
+function spotifySearch(){const q=$("spq").value.trim();if(q)openExternal("https://open.spotify.com/search/"+encodeURIComponent(q))}
+
+/* CHAT: SUPABASE CHAT VOOR WEBPHONE-GEBRUIKERS */
+async function showMessaging(app){
+ currentChatApp=app;
+ $("appbody").innerHTML=`<h2>${app==="snap"?"Snapchat":"WhatsApp"}</h2><div class="panel"><b>Zoek een WebPhone-gebruiker</b><input id="userSearch" placeholder="Gebruikersnaam"><button class="action" onclick="searchUsers()">Zoeken</button><div id="userResults"></div></div><div id="chatArea"></div><div id="chatList"></div>`;
+ await loadRecentChats();
 }
-function showWhatsApp(){
- $("appbody").innerHTML=`<h2>WhatsApp</h2><input placeholder="Zoek chat" oninput="filterChats(this.value)"><div id="chatList"></div><button class="action" onclick="openExternal('https://web.whatsapp.com')">Open WhatsApp Web</button>`;
- renderChats();
+async function searchUsers(){
+ const q=$("userSearch").value.trim();
+ if(q.length<2){toast("Typ minimaal 2 tekens");return}
+ const {data,error}=await sb.from("app_users").select("id,username").ilike("username","%"+q+"%").limit(15);
+ if(error){toast("Gebruikers zoeken mislukt: "+error.message);return}
+ $("userResults").innerHTML=(data||[]).filter(u=>u.id!==currentUser.id).map(u=>`<div class="settingRow"><b>${escapeHTML(u.username)}</b><button class="action" style="margin-left:auto" onclick="startChat('${u.id}','${escapeHTML(u.username)}')">Chat</button></div>`).join("")||"Geen gebruikers gevonden.";
 }
-function renderChats(){
- const l=$("chatList");if(!l)return;
- l.innerHTML=Object.keys(chats).map(n=>`<div class="panel" onclick="openChat('${n}')"><b>🟢 ${n}</b><p class="muted">${chats[n].at(-1)||"Geen berichten"}</p></div>`).join("");
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function startChat(id,name){
+ currentChat={id,name};
+ $("chatArea").innerHTML=`<div class="panel"><b>${escapeHTML(name)}</b><div id="chatMessages"></div><div class="chatInput"><input id="messageText" placeholder="Bericht" onkeydown="if(event.key==='Enter')sendChatMessage()"><button class="action" onclick="sendChatMessage()">➤</button></div></div>`;
+ await loadMessages();
+ if(chatTimer)clearInterval(chatTimer);
+ chatTimer=setInterval(loadMessages,3500);
 }
-function filterChats(q){
- document.querySelectorAll("#chatList .panel").forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q.toLowerCase())?"block":"none");
+async function sendChatMessage(){
+ const input=$("messageText"),body=input?.value.trim();
+ if(!body||!currentChat)return;
+ input.value="";
+ const {error}=await sb.from("chat_messages").insert({
+  app:currentChatApp,sender_id:currentUser.id,recipient_id:currentChat.id,body
+ });
+ if(error){toast("Bericht niet verzonden: "+error.message);return}
+ await loadMessages();
 }
-function openChat(n){
- $("appbody").innerHTML=`<button class="secondary" onclick="showWhatsApp()">‹ Chats</button><h3>${n}</h3><div id="messagesArea" style="padding-bottom:60px"></div><div class="chatInput"><input id="messageText" placeholder="Bericht" onkeydown="if(event.key==='Enter')sendMessage('${n}')"><button class="action" onclick="sendMessage('${n}')">➤</button></div>`;
- renderMessages(n);
+async function loadMessages(){
+ if(!currentChat)return;
+ const {data,error}=await sb.from("chat_messages").select("id,sender_id,recipient_id,body,created_at").eq("app",currentChatApp).or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${currentChat.id}),and(sender_id.eq.${currentChat.id},recipient_id.eq.${currentUser.id})`).order("created_at",{ascending:true}).limit(100);
+ if(error){console.warn(error);return}
+ const box=$("chatMessages");if(!box)return;
+ box.innerHTML=(data||[]).map(m=>`<div class="chatBubble ${m.sender_id===currentUser.id?"me":""}">${escapeHTML(m.body)}</div>`).join("");
+ box.scrollTop=box.scrollHeight;
 }
-function renderMessages(n){
- $("messagesArea").innerHTML=chats[n].map(m=>`<div class="chatBubble ${m.startsWith("Jij:")?"me":""}">${m.replace(/^Jij: /,"")}</div>`).join("");
+async function loadRecentChats(){
+ const {data,error}=await sb.from("chat_messages").select("sender_id,recipient_id,body,created_at").eq("app",currentChatApp).or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`).order("created_at",{ascending:false}).limit(30);
+ if(error){$("chatList").textContent="Chatgeschiedenis kon niet worden geladen.";return}
+ const ids=[...new Set((data||[]).map(m=>m.sender_id===currentUser.id?m.recipient_id:m.sender_id))];
+ if(!ids.length){$("chatList").innerHTML="<p class='muted'>Je hebt nog geen gesprekken.</p>";return}
+ const {data:users}=await sb.from("app_users").select("id,username").in("id",ids);
+ $("chatList").innerHTML="<h3>Recente chats</h3>"+(users||[]).map(u=>`<div class="panel" onclick="startChat('${u.id}','${escapeHTML(u.username)}')">${escapeHTML(u.username)}</div>`).join("");
 }
-function sendMessage(n){
- let v=$("messageText").value.trim();if(!v)return;
- chats[n].push("Jij: "+v);
- localStorage.setItem("webphone_chats",JSON.stringify(chats));
- openChat(n);
-}
-function showSafari(){
- $("appbody").innerHTML=`<h2>Safari</h2><div style="display:flex;gap:5px"><input id="urlInput" placeholder="Zoek of voer website in"><button class="action" onclick="goURL()">Ga</button></div><div class="panel"><h3>Favorieten</h3><p onclick="openExternal('https://www.google.com')">🌐 Google</p><p onclick="openExternal('https://www.youtube.com')">▶ YouTube</p><p onclick="openExternal('https://www.wikipedia.org')">📚 Wikipedia</p></div><p class="muted">Websites openen in een nieuw browsertabblad.</p>`;
-}
-function goURL(){
- let u=$("urlInput").value.trim();if(!u)return;
- if(!/^https?:\/\//i.test(u))u="https://www.google.com/search?q="+encodeURIComponent(u);
- openExternal(u);
-}
-function showPhone(){
- $("appbody").innerHTML=`<h2>Telefoon</h2><div class="panel"><input id="phoneNumber" placeholder="Telefoonnummer"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${["1","2","3","4","5","6","7","8","9","*","0","#"].map(n=>`<button class="secondary" onclick="$('phoneNumber').value+='${n}'">${n}</button>`).join("")}</div><button class="action" onclick="toast('Bellen is niet beschikbaar in deze demo')">Bel</button></div>`;
-}
-function showMessages(){showWhatsApp()}
-function showMusic(){showSpotify()}
-function openExternal(url){
- window.open(url,"_blank","noopener,noreferrer")||toast("Pop-up geblokkeerd. Sta pop-ups toe in je browser.");
-}
+
+/* OVERIGE APPS */
+function showSnap(){showMessaging("snap")}
+function showWhatsApp(){showMessaging("whatsapp")}
+function showMagister(){$("appbody").innerHTML=`<div class="panel" style="text-align:center"><h1 style="color:#1675c9">M</h1><h2>Magister</h2><p class="muted">Leerlingomgeving</p></div><button class="action" onclick="openExternal('https://www.magister.net')">Open echte Magister</button>`}
+function showStore(){$("appbody").innerHTML=`<h2>App Store</h2><input placeholder="Zoek apps"><div class="panel">Ontdek nieuwe apps</div><button class="action" onclick="openExternal('https://www.apple.com/app-store/')">Open App Store</button>`}
+function showSafari(){$("appbody").innerHTML=`<h2>Safari</h2><div style="display:flex;gap:5px"><input id="urlInput" placeholder="Zoek of voer website in"><button class="action" onclick="goURL()">Ga</button></div><div class="panel"><h3>Favorieten</h3><p onclick="openExternal('https://www.google.com')">🌐 Google</p><p onclick="openExternal('https://www.youtube.com')">▶ YouTube</p><p onclick="openExternal('https://www.wikipedia.org')">📚 Wikipedia</p></div>`}
+function goURL(){let u=$("urlInput").value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u="https://www.google.com/search?q="+encodeURIComponent(u);openExternal(u)}
+function showPhone(){$("appbody").innerHTML=`<h2>Telefoon</h2><div class="panel"><input id="phoneNumber" placeholder="Telefoonnummer"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${["1","2","3","4","5","6","7","8","9","*","0","#"].map(n=>`<button class="secondary" onclick="$('phoneNumber').value+='${n}'">${n}</button>`).join("")}</div><button class="action" onclick="toast('Bellen is niet beschikbaar in deze webdemo')">Bel</button></div>`}
+function openExternal(url){window.open(url,"_blank","noopener,noreferrer")||toast("Pop-up geblokkeerd. Sta pop-ups toe in je browser.")}
 
 async function loadWeather(){
  try{
@@ -457,18 +574,14 @@ async function loadAppIcons(){
   try{
    const r=await fetch("https://itunes.apple.com/lookup?id="+a.store+"&country=nl");
    const j=await r.json();
-   if(j.results&&j.results[0]){
-    const url=j.results[0].artworkUrl512||j.results[0].artworkUrl100;
-    const el=$("icon-"+a.id);
+   if(j.results?.[0]){
+    const el=$("icon-"+a.id),url=j.results[0].artworkUrl512||j.results[0].artworkUrl100;
     if(el&&url)el.innerHTML=`<img src="${url}" alt="${a.name}">`;
    }
   }catch(e){}
  }
 }
 loadAppIcons();
-
-const savedTheme=localStorage.getItem("webphone_theme");
-if(savedTheme)setTheme(savedTheme);
 </script>
 </body>
 </html>
