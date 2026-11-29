@@ -5,346 +5,702 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>WebPhone OS</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-:root{--white:#fff}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;background:#080713;color:white}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;background:#090713;color:white}
 button,input{font:inherit}
 button{cursor:pointer}
-#phone{position:relative;width:100vw;height:100dvh;max-width:430px;margin:auto;overflow:hidden;background:
-radial-gradient(ellipse at 10% 35%,#9b76bd 0,transparent 42%),
-radial-gradient(ellipse at 20% 85%,#283e9b 0,transparent 45%),
-radial-gradient(ellipse at 90% 60%,#604478 0,transparent 48%),
-linear-gradient(130deg,#17132e,#34234c 55%,#111b55)}
-#phone:before{content:"";position:absolute;width:115%;height:70%;left:28%;top:-12%;border:2px solid #a68bdf;border-radius:48%;transform:rotate(-20deg);background:linear-gradient(120deg,#17132eaa,#4b315788);box-shadow:0 0 25px #9b80e866;pointer-events:none}
-#phone:after{content:"";position:absolute;width:125%;height:75%;left:-55%;top:38%;border:2px solid #a68bdf;border-radius:48%;transform:rotate(22deg);background:linear-gradient(130deg,#4357b6aa,#20265eaa);pointer-events:none}
-.screen{position:absolute;inset:0;z-index:1}
-.status{position:absolute;top:0;left:0;right:0;height:56px;padding:12px 26px 0;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700;z-index:20}
-.statusRight{display:flex;align-items:center;gap:7px}
+#phone{
+ position:relative;width:100%;height:100dvh;max-width:430px;margin:auto;overflow:hidden;
+ background:
+ radial-gradient(ellipse at 5% 34%,#a27cbd 0,transparent 42%),
+ radial-gradient(ellipse at 18% 88%,#293f9d 0,transparent 45%),
+ radial-gradient(ellipse at 95% 58%,#69487f 0,transparent 48%),
+ linear-gradient(130deg,#17132e,#34234c 55%,#111b55)
+}
+#phone:before,#phone:after{content:"";position:absolute;pointer-events:none;border:2px solid #a68bdf;border-radius:48%;z-index:0}
+#phone:before{width:115%;height:70%;left:28%;top:-12%;transform:rotate(-20deg);background:linear-gradient(120deg,#17132eaa,#4b315788);box-shadow:0 0 25px #9b80e866}
+#phone:after{width:125%;height:75%;left:-55%;top:38%;transform:rotate(22deg);background:linear-gradient(130deg,#4357b6aa,#20265eaa)}
+#status{
+ position:absolute;z-index:20;top:0;left:0;right:0;height:55px;padding:12px 25px 0;
+ display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700
+}
+#statusRight{display:flex;align-items:center;gap:8px}
 .signal{font-size:19px;letter-spacing:-4px;margin-right:5px}
 .battery{background:#f4df46;color:#111;border-radius:6px;padding:2px 6px;font-size:13px;font-weight:800}
-.dynamic{position:absolute;z-index:25;top:12px;left:50%;transform:translateX(-50%);width:126px;height:34px;background:#000;border-radius:22px}
-#auth,#passcode,#home,#appView{position:absolute;inset:0;z-index:3}
-#auth,#passcode{display:flex;align-items:center;justify-content:center;padding:70px 28px 40px}
-.authCard{width:100%;max-width:360px;background:#ffffff20;border:1px solid #ffffff44;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:28px;padding:27px 22px;box-shadow:0 15px 50px #0003}
-.logo{font-size:28px;font-weight:800;text-align:center;margin:0 0 8px}
-.sub{text-align:center;color:#ffffffc9;font-size:14px;margin:0 0 24px}
-.authCard input{width:100%;height:49px;border:1px solid #ffffff55;background:#ffffff1c;color:white;border-radius:13px;padding:0 14px;margin:7px 0;outline:none}
-.authCard input::placeholder{color:#ffffffb8}
-.primary{width:100%;border:0;border-radius:14px;background:white;color:#211832;font-weight:750;padding:14px;margin-top:12px}
-.secondary{width:100%;border:1px solid #ffffff66;background:#ffffff18;color:white;border-radius:14px;padding:13px;margin-top:9px}
-.switch{display:flex;gap:8px;margin:0 0 15px}
-.switch button{flex:1;padding:10px;border:0;border-radius:12px;color:white;background:#ffffff20}
-.switch button.active{background:white;color:#241a37;font-weight:700}
-.notice{font-size:13px;line-height:1.45;color:#fff;margin-top:13px;text-align:center;min-height:18px}
-#passcode .authCard{text-align:center}
+#island{position:absolute;z-index:25;top:12px;left:50%;transform:translateX(-50%);width:126px;height:34px;background:#000;border-radius:22px}
+#homeIndicator{position:absolute;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:9px;background:white}
+.page{position:absolute;inset:0;z-index:2}
+.hidden{display:none!important}
+
+/* AUTHENTICATIE */
+#authPage{
+ display:flex;align-items:center;justify-content:center;
+ padding:75px 25px 45px;z-index:10
+}
+.authCard{
+ width:100%;max-width:360px;background:#ffffff20;border:1px solid #ffffff45;
+ backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+ border-radius:28px;padding:27px 22px;box-shadow:0 15px 50px #0003
+}
+.logo{text-align:center;font-size:29px;font-weight:800;margin:0 0 8px}
+.subtitle{text-align:center;color:#ffffffd0;font-size:14px;line-height:1.45;margin:0 0 23px}
+.authTabs{display:flex;gap:8px;margin-bottom:15px}
+.authTabs button{flex:1;padding:11px;border:0;border-radius:12px;color:white;background:#ffffff20}
+.authTabs button.active{background:white;color:#241a37;font-weight:750}
+.authInput{
+ display:block;width:100%;height:49px;border:1px solid #ffffff55;
+ background:#ffffff1c;color:white;border-radius:13px;padding:0 14px;
+ margin:8px 0;outline:none
+}
+.authInput::placeholder{color:#ffffffbb}
+.primary{
+ width:100%;border:0;border-radius:14px;background:white;color:#211832;
+ font-weight:750;padding:14px;margin-top:12px
+}
+.secondary{
+ width:100%;border:1px solid #ffffff66;background:#ffffff18;color:white;
+ border-radius:14px;padding:13px;margin-top:9px
+}
+#authMessage{font-size:13px;line-height:1.45;color:white;text-align:center;min-height:20px;margin-top:14px}
+#authButton:disabled{opacity:.55;cursor:wait}
+
+/* TOEGANGSCODE */
+#passcodePage{display:flex;align-items:center;justify-content:center;padding:70px 25px 35px;z-index:9}
+#passcodeCard{text-align:center}
+#passcodeCard h2{font-size:25px;margin:0}
+#passcodeCard .subtitle{margin:9px 0 25px}
 .dots{display:flex;justify-content:center;gap:19px;margin:25px 0 30px}
 .dot{width:12px;height:12px;border:2px solid white;border-radius:50%}
 .dot.filled{background:white}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px;max-width:290px;margin:auto}
-.pad button{width:70px;height:70px;justify-self:center;border-radius:50%;border:1px solid #ffffff55;background:#ffffff26;color:white;font-size:31px;font-weight:500;backdrop-filter:blur(12px)}
-.pad small{display:block;font-size:9px;letter-spacing:2px;font-weight:700;margin-top:-3px}
-#home{padding:68px 22px 115px;display:none}
-.weather{height:154px;border-radius:30px;background:#ffffff30;border:1px solid #ffffff45;backdrop-filter:blur(22px);padding:19px 20px;margin:62px 0 28px;position:relative}
-.weatherDate{font-size:13px;letter-spacing:.5px;color:#ffffffd8}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 17px;max-width:290px;margin:auto}
+.keypad button{
+ width:70px;height:70px;justify-self:center;border-radius:50%;
+ border:1px solid #ffffff60;background:#ffffff28;color:white;
+ font-size:31px;font-weight:500;backdrop-filter:blur(12px)
+}
+.keypad small{display:block;font-size:9px;letter-spacing:2px;font-weight:700;margin-top:-3px}
+#codeMessage{font-size:13px;margin-top:17px;min-height:18px}
+
+/* BEGINSCHERM */
+#homePage{display:none;padding:70px 22px 125px;z-index:3}
+.weather{
+ height:154px;border-radius:30px;background:#ffffff30;border:1px solid #ffffff45;
+ backdrop-filter:blur(22px);padding:19px 20px;margin:62px 0 28px;position:relative
+}
+.weatherDate{font-size:13px;letter-spacing:.5px;color:#ffffffdf;text-transform:uppercase}
 .weatherTemp{font-size:48px;margin-top:8px;font-weight:300}
-.weatherDesc{font-size:17px;margin-top:0}
+.weatherDesc{font-size:17px}
 .weatherIcon{position:absolute;right:23px;top:62px;font-size:42px}
 .appGrid{display:grid;grid-template-columns:repeat(4,1fr);column-gap:9px;row-gap:23px}
 .app{border:0;background:none;color:white;text-align:center;padding:0;min-width:0}
-.appIcon{width:min(16vw,68px);height:min(16vw,68px);max-width:68px;max-height:68px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;overflow:hidden;background:#f4f4f4;box-shadow:0 5px 14px #0003}
+.appIcon{
+ width:min(16vw,68px);height:min(16vw,68px);max-width:68px;max-height:68px;
+ border-radius:18px;display:flex;align-items:center;justify-content:center;
+ margin:0 auto 6px;overflow:hidden;background:#f4f4f4;box-shadow:0 5px 14px #0003
+}
 .appIcon img{width:100%;height:100%;object-fit:cover}
-.appIcon .fallback{font-size:38px}
+.appIcon .fallback{font-size:37px}
 .appLabel{font-size:12px;text-shadow:0 1px 3px #0008;white-space:nowrap}
-#dock{position:absolute;z-index:30;bottom:18px;left:16px;right:16px;height:91px;border-radius:29px;background:#ffffff35;border:1px solid #ffffff55;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);display:flex;align-items:center;justify-content:space-evenly;padding:8px 13px;box-shadow:0 8px 25px #0002}
-.dockApp{width:64px;height:64px;border:0;border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:transparent;padding:0}
+
+/* DOCK - ALTIJD ONDERAAN HET BEGINSCHERM */
+#dock{
+ position:absolute;z-index:35;bottom:18px;left:16px;right:16px;height:91px;
+ border-radius:29px;background:#ffffff35;border:1px solid #ffffff60;
+ backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+ display:none;align-items:center;justify-content:space-evenly;padding:8px 13px;
+ box-shadow:0 8px 25px #0002
+}
+.dockApp{
+ width:64px;height:64px;border:0;border-radius:18px;display:flex;
+ align-items:center;justify-content:center;overflow:hidden;background:transparent;padding:0
+}
 .dockApp img{width:100%;height:100%;object-fit:cover}
-.dockApp svg{width:44px;height:44px}
-#homeIndicator{position:absolute;z-index:50;bottom:6px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:9px;background:white}
-#appView{display:none;background:#f5f5f7;color:#111;z-index:40}
-.appTop{height:58px;background:#f5f5f7;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:700}
-.appTop button{border:0;background:#e5e5ea;border-radius:20px;padding:8px 13px}
+.dockApp svg{width:100%;height:100%}
+
+/* APP VENSTER */
+#appPage{display:none;background:#f5f5f7;color:#111;z-index:40}
+#appHeader{
+ height:58px;background:#f5f5f7;display:flex;align-items:center;
+ justify-content:space-between;padding:0 15px;font-weight:700
+}
+#appHeader button{border:0;background:#e5e5ea;border-radius:20px;padding:8px 13px}
 #appContent{height:calc(100% - 58px);overflow:auto;background:white;color:#111}
-.webFrame{width:100%;height:100%;border:0}
-.appMessage{padding:25px;text-align:center;color:#444}
-.settingsRow{padding:17px 20px;border-bottom:1px solid #eee;background:white;display:flex;justify-content:space-between;align-items:center}
-.settingsGroup{margin:15px;border-radius:15px;overflow:hidden}
-.tiktokFeed{background:#080808;color:white;min-height:100%;padding:12px}
-.videoCard{height:72vh;min-height:430px;position:relative;background:linear-gradient(150deg,#252044,#080808 70%);margin-bottom:14px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.videoCard video{width:100%;height:100%;object-fit:cover}
-.videoOverlay{position:absolute;bottom:20px;left:15px;right:75px;color:white;text-shadow:0 1px 4px #000}
-.videoActions{position:absolute;right:12px;bottom:55px;display:grid;gap:23px;text-align:center}
-.videoActions button{border:0;background:none;color:white;font-size:27px}
-.videoActions small{display:block;font-size:12px}
-.hidden{display:none!important}
-@media(min-width:500px){#phone{height:min(100dvh,930px);margin:0 auto;border-radius:35px;top:50%;transform:translateY(-50%);box-shadow:0 0 0 8px #111,0 20px 70px #0008}}
+.appMessage{padding:25px;text-align:center;color:#444;line-height:1.5}
+.appMessage button{max-width:250px}
+.settingsPage{padding:20px;background:#f5f5f7;min-height:100%}
+.settingsPage h2{margin:8px 0 20px}
+.settingsGroup{margin:14px 0;border-radius:15px;overflow:hidden}
+.settingsRow{padding:17px;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.settingsRow button{border:0;background:#e8e8ed;padding:8px 13px;border-radius:10px}
+.browserBar{display:flex;gap:7px;padding:12px;background:#f5f5f7}
+.browserBar input{flex:1;min-width:0;border:0;border-radius:12px;padding:12px;background:#e5e5ea}
+.browserBar button{border:0;border-radius:12px;padding:0 15px}
+#cameraVideo{width:100%;max-height:65vh;object-fit:cover;background:#111}
+#cameraButtons{display:flex;justify-content:center;gap:20px;padding:20px}
+#cameraButtons button{border:0;border-radius:50%;padding:18px;background:#eee}
+
+/* MOBIEL */
+@media(min-width:500px){
+ #phone{height:min(100dvh,930px);margin:0 auto;border-radius:35px;top:50%;transform:translateY(-50%);box-shadow:0 0 0 8px #111,0 20px 70px #0008}
+}
 </style>
 </head>
+
 <body>
 <div id="phone">
- <div class="screen">
-  <div class="status"><span id="clock">22:23</span><span class="statusRight"><span class="signal">▮▮▮</span> 5G <span class="battery">100</span></span></div>
-  <div class="dynamic"></div>
 
-  <section id="auth">
-   <div class="authCard">
-    <h1 class="logo">WebPhone</h1>
-    <p class="sub">Maak een account of log in om verder te gaan</p>
-    <div class="switch">
-     <button id="loginTab" class="active" onclick="setMode('login')">Inloggen</button>
-     <button id="signupTab" onclick="setMode('signup')">Account maken</button>
-    </div>
-    <input id="email" type="email" placeholder="E-mailadres" autocomplete="email">
-    <input id="password" type="password" placeholder="Wachtwoord" autocomplete="current-password">
-    <button class="primary" id="authButton" onclick="submitAuth()">Inloggen</button>
-    <button class="secondary" id="resetButton" onclick="resetPassword()">Wachtwoord vergeten?</button>
-    <div class="notice" id="authNotice"></div>
-   </div>
-  </section>
-
-  <section id="passcode" class="hidden">
-   <div class="authCard">
-    <h2 style="margin:0;font-size:24px">Voer toegangscode in</h2>
-    <p class="sub" style="margin-top:8px">Welkom bij WebPhone</p>
-    <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
-    <div class="pad" id="passPad">
-     <button onclick="pressCode('1')">1</button><button onclick="pressCode('2')">2<small>ABC</small></button><button onclick="pressCode('3')">3<small>DEF</small></button>
-     <button onclick="pressCode('4')">4<small>GHI</small></button><button onclick="pressCode('5')">5<small>JKL</small></button><button onclick="pressCode('6')">6<small>MNO</small></button>
-     <button onclick="pressCode('7')">7<small>PQRS</small></button><button onclick="pressCode('8')">8<small>TUV</small></button><button onclick="pressCode('9')">9<small>WXYZ</small></button>
-     <span></span><button onclick="pressCode('0')">0</button><button onclick="clearCode()">⌫</button>
-    </div>
-    <div class="notice" id="codeNotice">Standaardcode: 1234</div>
-   </div>
-  </section>
-
-  <section id="home">
-   <div class="weather">
-    <div class="weatherDate" id="weatherDate">ZONDAG 29 NOVEMBER</div>
-    <div class="weatherTemp" id="weatherTemp">--°</div>
-    <div class="weatherDesc" id="weatherDesc">Almelo</div>
-    <div class="weatherIcon">☁️</div>
-   </div>
-   <div class="appGrid" id="appGrid"></div>
-  </section>
-
-  <section id="appView">
-   <div class="appTop"><button onclick="closeApp()">‹ Terug</button><span id="appTitle">App</span><button onclick="closeApp()">Gereed</button></div>
-   <div id="appContent"></div>
-  </section>
-
-  <div id="dock">
-   <button class="dockApp" onclick="openApp('Telefoon')" aria-label="Telefoon">
-    <svg viewBox="0 0 64 64" fill="none"><rect x="3" y="3" width="58" height="58" rx="17" fill="#20C65A"/><path d="M21 13c-3-1-7 3-7 7 0 15 22 37 37 37 4 0 8-4 7-7l-7-10-9 5c-7-3-12-8-15-15l5-9-11-8Z" fill="white"/></svg>
-   </button>
-   <button class="dockApp" onclick="openApp('Safari')" aria-label="Safari">
-    <svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="17" fill="white"/><circle cx="32" cy="32" r="23" fill="#168be8"/><circle cx="32" cy="32" r="20" fill="#f7fbff"/><path d="M32 9 39 34 32 55 25 34Z" fill="#f0444c"/><path d="M32 9 25 34 32 55 39 34Z" fill="#168be8"/><path d="m32 32 7-23-3 27-11 20Z" fill="#d9e8f7"/></svg>
-   </button>
-   <button class="dockApp" onclick="openApp('Berichten')" aria-label="Berichten">
-    <svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="17" fill="#20c65a"/><path d="M14 18q0-5 6-5h24q6 0 6 6v17q0 6-6 6H29L17 51l2-9q-5-2-5-7Z" fill="white"/></svg>
-   </button>
-   <button class="dockApp" onclick="openApp('Muziek')" aria-label="Muziek">
-    <svg viewBox="0 0 64 64"><defs><linearGradient id="music" x2="1" y2="1"><stop stop-color="#f33c91"/><stop offset="1" stop-color="#c52275"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#music)"/><path d="M40 13v29a8 8 0 1 1-5-7V20l16-4v22a8 8 0 1 1-5-7V12Z" fill="white"/></svg>
-   </button>
-  </div>
-  <div id="homeIndicator"></div>
+ <div id="status">
+  <span id="clock">22:23</span>
+  <span id="statusRight"><span class="signal">▮▮▮</span> 5G <span class="battery">100</span></span>
  </div>
+ <div id="island"></div>
+
+ <!-- INLOGSCHERM: DIT IS ALTIJD HET EERSTE SCHERM -->
+ <section id="authPage" class="page">
+  <div class="authCard">
+   <h1 class="logo">WebPhone</h1>
+   <p class="subtitle">Log in met je geverifieerde account om verder te gaan.</p>
+
+   <div class="authTabs">
+    <button id="loginTab" class="active" type="button" onclick="setMode('login')">Inloggen</button>
+    <button id="signupTab" type="button" onclick="setMode('signup')">Account maken</button>
+   </div>
+
+   <form id="authForm">
+    <input class="authInput" id="email" type="email" placeholder="E-mailadres" autocomplete="email" required>
+    <input class="authInput" id="password" type="password" placeholder="Wachtwoord" autocomplete="current-password" minlength="6" required>
+    <button class="primary" id="authButton" type="submit">Inloggen</button>
+   </form>
+
+   <button class="secondary" id="resetButton" type="button" onclick="resetPassword()">Wachtwoord vergeten?</button>
+   <div id="authMessage" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <!-- TOEGANGSCODE -->
+ <section id="passcodePage" class="page hidden">
+  <div class="authCard" id="passcodeCard">
+   <h2>Voer toegangscode in</h2>
+   <p class="subtitle">Voer je viercijferige toegangscode in</p>
+   <div class="dots">
+    <i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i>
+   </div>
+
+   <div class="keypad">
+    <button type="button" onclick="pressCode('1')">1</button>
+    <button type="button" onclick="pressCode('2')">2<small>ABC</small></button>
+    <button type="button" onclick="pressCode('3')">3<small>DEF</small></button>
+    <button type="button" onclick="pressCode('4')">4<small>GHI</small></button>
+    <button type="button" onclick="pressCode('5')">5<small>JKL</small></button>
+    <button type="button" onclick="pressCode('6')">6<small>MNO</small></button>
+    <button type="button" onclick="pressCode('7')">7<small>PQRS</small></button>
+    <button type="button" onclick="pressCode('8')">8<small>TUV</small></button>
+    <button type="button" onclick="pressCode('9')">9<small>WXYZ</small></button>
+    <span></span>
+    <button type="button" onclick="pressCode('0')">0</button>
+    <button type="button" onclick="clearCode()">⌫</button>
+   </div>
+   <div id="codeMessage">Standaardcode: 1234</div>
+  </div>
+ </section>
+
+ <!-- BEGINSCHERM -->
+ <section id="homePage" class="page">
+  <div class="weather">
+   <div class="weatherDate" id="weatherDate">ZONDAG 29 NOVEMBER</div>
+   <div class="weatherTemp" id="weatherTemp">--°</div>
+   <div class="weatherDesc" id="weatherDesc">Almelo</div>
+   <div class="weatherIcon" id="weatherIcon">☁️</div>
+  </div>
+  <div class="appGrid" id="appGrid"></div>
+ </section>
+
+ <!-- APP SCHERM -->
+ <section id="appPage" class="page">
+  <header id="appHeader">
+   <button type="button" onclick="closeApp()">‹ Terug</button>
+   <span id="appTitle">App</span>
+   <button type="button" onclick="closeApp()">Gereed</button>
+  </header>
+  <div id="appContent"></div>
+ </section>
+
+ <!-- GLAZEN DOCK: ONDERAAN, VIER APPS -->
+ <div id="dock">
+  <button class="dockApp" type="button" onclick="openApp('Telefoon')" aria-label="Telefoon">
+   <svg viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="17" fill="#20c65a"/>
+    <path d="M20 12c-4-1-8 3-8 7 0 17 24 41 41 41 4 0 8-4 7-8l-9-11-10 6c-7-3-13-9-16-16l6-10Z" fill="white"/>
+   </svg>
+  </button>
+  <button class="dockApp" type="button" onclick="openApp('Safari')" aria-label="Safari">
+   <svg viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="17" fill="white"/>
+    <circle cx="32" cy="32" r="23" fill="#168be8"/>
+    <circle cx="32" cy="32" r="20" fill="#f7fbff"/>
+    <path d="M32 9 39 34 32 55 25 34Z" fill="#f0444c"/>
+    <path d="M32 9 25 34 32 55 39 34Z" fill="#168be8"/>
+   </svg>
+  </button>
+  <button class="dockApp" type="button" onclick="openApp('Berichten')" aria-label="Berichten">
+   <svg viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="17" fill="#20c65a"/>
+    <path d="M14 18q0-5 6-5h24q6 0 6 6v17q0 6-6 6H29L17 51l2-9q-5-2-5-7Z" fill="white"/>
+   </svg>
+  </button>
+  <button class="dockApp" type="button" onclick="openApp('Muziek')" aria-label="Muziek">
+   <svg viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="17" fill="#d92e80"/>
+    <path d="M40 13v29a8 8 0 1 1-5-7V20l16-4v22a8 8 0 1 1-5-7V12Z" fill="white"/>
+   </svg>
+  </button>
+ </div>
+
+ <div id="homeIndicator"></div>
 </div>
 
 <script>
+/* SUPABASE */
 const SUPABASE_URL = "https://ocyjjmxpkzilfusnjvsu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_wBgF8rYL6GEbIhjJHaN0fA_awFAgCTr";
+
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
- auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+ auth: {
+  persistSession: false,
+  autoRefreshToken: false,
+  detectSessionInUrl: false
+ }
 });
 
-let mode="login", currentCode="", currentApp=null;
-let accessCode=localStorage.getItem("webphone_passcode")||"1234";
-let deviceId=localStorage.getItem("webphone_device_id");
-if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("webphone_device_id",deviceId)}
+/*
+  BELANGRIJK:
+  Er wordt bewust GEEN automatische sessiecontrole uitgevoerd.
+  Alleen een handmatige succesvolle login kan het inlogscherm verlaten.
+*/
 
-const apps=[
- ["TikTok","TikTok","♪","#000","https://www.tiktok.com/"],
- ["Snapchat","Snapchat","👻","#ffdf00","https://web.snapchat.com/"],
- ["Foto’s","Photos","🌈","#fff","https://www.icloud.com/photos/"],
- ["Camera","Camera","📷","#777","camera"],
- ["YouTube","YouTube","▶","#fff","https://www.youtube.com/"],
- ["App Store","App Store","A","#1687ed","https://www.apple.com/app-store/"],
- ["Spotify","Spotify","≋","#000","https://open.spotify.com/"],
- ["Magister","Magister","M","#eaf2ff","https:// leerling.magister.net/"],
- ["WhatsApp","WhatsApp","☎","#08c95b","https://web.whatsapp.com/"],
- ["Safari","Safari","🧭","#fff","browser"],
- ["Instellingen","Settings","⚙","#888","settings"]
+let mode = "login";
+let currentCode = "";
+let currentApp = null;
+let cameraStream = null;
+let accessCode = localStorage.getItem("webphone_passcode") || "1234";
+
+let deviceId = localStorage.getItem("webphone_device_id");
+if (!deviceId) {
+ deviceId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+ localStorage.setItem("webphone_device_id", deviceId);
+}
+
+const apps = [
+ {name:"TikTok",search:"TikTok",fallback:"♪",url:"https://www.tiktok.com/"},
+ {name:"Snapchat",search:"Snapchat",fallback:"👻",url:"https://web.snapchat.com/"},
+ {name:"Foto’s",search:"Photos",fallback:"🌈",url:"https://www.icloud.com/photos/"},
+ {name:"Camera",search:"",fallback:"📷",url:"camera"},
+ {name:"YouTube",search:"YouTube",fallback:"▶",url:"https://www.youtube.com/"},
+ {name:"App Store",search:"App Store",fallback:"A",url:"https://www.apple.com/app-store/"},
+ {name:"Spotify",search:"Spotify",fallback:"≋",url:"https://open.spotify.com/"},
+ {name:"Magister",search:"Magister",fallback:"M",url:"https://leerling.magister.net/"},
+ {name:"WhatsApp",search:"WhatsApp Messenger",fallback:"☎",url:"https://web.whatsapp.com/"},
+ {name:"Safari",search:"",fallback:"🧭",url:"browser"},
+ {name:"Instellingen",search:"",fallback:"⚙",url:"settings"}
 ];
 
-function setMode(m){
- mode=m;
- document.getElementById("loginTab").classList.toggle("active",m==="login");
- document.getElementById("signupTab").classList.toggle("active",m==="signup");
- document.getElementById("authButton").textContent=m==="login"?"Inloggen":"Account maken";
- document.getElementById("resetButton").classList.toggle("hidden",m!=="login");
- document.getElementById("authNotice").textContent="";
+function setMode(newMode) {
+ mode = newMode;
+ document.getElementById("loginTab").classList.toggle("active", mode === "login");
+ document.getElementById("signupTab").classList.toggle("active", mode === "signup");
+ document.getElementById("authButton").textContent = mode === "login" ? "Inloggen" : "Account maken";
+ document.getElementById("resetButton").classList.toggle("hidden", mode !== "login");
+ document.getElementById("password").autocomplete = mode === "login" ? "current-password" : "new-password";
+ document.getElementById("authMessage").textContent = "";
 }
-function notice(t){document.getElementById("authNotice").textContent=t}
-async function submitAuth(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email||!password){notice("Vul je e-mailadres en wachtwoord in.");return}
- const btn=document.getElementById("authButton");btn.disabled=true;btn.textContent="Even wachten…";
- try{
-  if(mode==="signup"){
-   const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-   if(error)throw error;
-   if(data.session){
-    if(!data.user?.email_confirmed_at){notice("Controleer je e-mail en bevestig je account voordat je verdergaat.");}
-    else await afterLogin(data.user);
-   }else{
-    notice("Bijna klaar! We hebben een verificatiemail gestuurd naar "+email+". Klik op de link in die e-mail en log daarna hier in.");
+
+function showAuthMessage(message) {
+ document.getElementById("authMessage").textContent = message;
+}
+
+function showOnly(page) {
+ document.getElementById("authPage").classList.add("hidden");
+ document.getElementById("passcodePage").classList.add("hidden");
+ document.getElementById("homePage").style.display = "none";
+ document.getElementById("appPage").style.display = "none";
+ document.getElementById("dock").style.display = "none";
+
+ if (page === "auth") document.getElementById("authPage").classList.remove("hidden");
+ if (page === "passcode") document.getElementById("passcodePage").classList.remove("hidden");
+ if (page === "home") {
+  document.getElementById("homePage").style.display = "block";
+  document.getElementById("dock").style.display = "flex";
+ }
+ if (page === "app") document.getElementById("appPage").style.display = "block";
+}
+
+/* ACCOUNT AANMAKEN EN INLOGGEN */
+document.getElementById("authForm").addEventListener("submit", async function(event) {
+ event.preventDefault();
+
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const button = document.getElementById("authButton");
+
+ if (!email || !password) {
+  showAuthMessage("Vul je e-mailadres en wachtwoord in.");
+  return;
+ }
+
+ button.disabled = true;
+ button.textContent = "Even wachten…";
+ showAuthMessage("");
+
+ try {
+  if (mode === "signup") {
+   const {data,error} = await db.auth.signUp({
+    email,
+    password,
+    options: {
+     emailRedirectTo: window.location.origin + window.location.pathname
+    }
+   });
+
+   if (error) throw error;
+
+   if (data.user && data.user.identities && data.user.identities.length === 0) {
+    showAuthMessage("Dit account bestaat mogelijk al. Probeer in te loggen.");
+   } else {
+    showAuthMessage("Account aangemaakt! Open de verificatiemail en bevestig je e-mailadres. Log daarna hier in.");
    }
-  }else{
-   const {data,error}=await db.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   if(!data.user?.email_confirmed_at){await db.auth.signOut();notice("Je e-mailadres is nog niet bevestigd. Controleer je inbox.");}
-   else await afterLogin(data.user);
+   return;
   }
- }catch(e){notice(e.message||"Inloggen is niet gelukt.")}
- finally{btn.disabled=false;btn.textContent=mode==="login"?"Inloggen":"Account maken"}
+
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if (error) throw error;
+
+  if (!data.user || !data.user.email_confirmed_at) {
+   await db.auth.signOut();
+   showAuthMessage("Je e-mailadres is nog niet bevestigd. Open eerst de verificatiemail.");
+   return;
+  }
+
+  await successfulLogin(data.user);
+
+ } catch (error) {
+  showAuthMessage(error.message || "Er ging iets mis. Probeer opnieuw.");
+ } finally {
+  button.disabled = false;
+  button.textContent = mode === "login" ? "Inloggen" : "Account maken";
+ }
+});
+
+async function resetPassword() {
+ const email = document.getElementById("email").value.trim();
+
+ if (!email) {
+  showAuthMessage("Vul eerst je e-mailadres in.");
+  return;
+ }
+
+ const {error} = await db.auth.resetPasswordForEmail(email, {
+  redirectTo: window.location.origin + window.location.pathname
+ });
+
+ showAuthMessage(error ? error.message : "Controleer je e-mail voor de herstelkoppeling.");
 }
-async function resetPassword(){
- const email=document.getElementById("email").value.trim();
- if(!email){notice("Vul eerst je e-mailadres in.");return}
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
- notice(error?error.message:"We hebben een link gestuurd om je wachtwoord opnieuw in te stellen.");
+
+async function successfulLogin(user) {
+ if (!user || !user.email_confirmed_at) {
+  await db.auth.signOut();
+  showAuthMessage("Je account is niet geverifieerd.");
+  showOnly("auth");
+  return;
+ }
+
+ // Registreer dit apparaat bij de ingelogde gebruiker.
+ const {error} = await db.from("user_devices").upsert({
+  user_id: user.id,
+  device_id: deviceId,
+  device_name: "WebPhone browser",
+  last_seen: new Date().toISOString()
+ }, {onConflict:"user_id,device_id"});
+
+ if (error) {
+  console.error("Apparaatregistratie:", error.message);
+  showAuthMessage("Inloggen lukte, maar apparaat opslaan mislukte: " + error.message);
+  await db.auth.signOut();
+  showOnly("auth");
+  return;
+ }
+
+ currentCode = "";
+ updateDots();
+ document.getElementById("codeMessage").textContent = "Voer je viercijferige toegangscode in.";
+ showOnly("passcode");
 }
-async function afterLogin(user){
- if(!user.email_confirmed_at){notice("Bevestig eerst je e-mailadres.");await db.auth.signOut();return}
- try{
-  await db.from("user_devices").upsert({
-   user_id:user.id,device_id:deviceId,device_name:"WebPhone browser",
-   last_seen:new Date().toISOString()
-  },{onConflict:"user_id,device_id"});
- }catch(e){console.warn("Apparaat opslaan mislukt:",e.message)}
- document.getElementById("auth").classList.add("hidden");
- document.getElementById("passcode").classList.remove("hidden");
-}
-function pressCode(n){
- if(currentCode.length>=4)return;
- currentCode+=n;updateDots();
- if(currentCode.length===4){
-  setTimeout(()=>{
-   if(currentCode===accessCode){
-    document.getElementById("passcode").classList.add("hidden");
-    document.getElementById("home").style.display="block";
-    document.getElementById("dock").style.display="flex";
+
+/* TOEGANGSCODE */
+function pressCode(number) {
+ if (currentCode.length >= 4) return;
+
+ currentCode += number;
+ updateDots();
+
+ if (currentCode.length === 4) {
+  setTimeout(() => {
+   if (currentCode === accessCode) {
+    currentCode = "";
+    updateDots();
+    showOnly("home");
     loadWeather();
-   }else{
-    document.getElementById("codeNotice").textContent="Onjuiste toegangscode. Probeer opnieuw.";
-    currentCode="";updateDots();
+   } else {
+    currentCode = "";
+    updateDots();
+    document.getElementById("codeMessage").textContent = "Onjuiste toegangscode. Probeer opnieuw.";
    }
-  },180);
+  }, 180);
  }
 }
-function clearCode(){currentCode=currentCode.slice(0,-1);updateDots()}
-function updateDots(){document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("filled",i<currentCode.length))}
-function iconMarkup(app){
- const [name,search,emoji,bg]=app;
- return `<div class="appIcon" style="background:${bg}"><span class="fallback">${emoji}</span></div>`;
+
+function clearCode() {
+ currentCode = currentCode.slice(0,-1);
+ updateDots();
 }
-function renderApps(){
- const grid=document.getElementById("appGrid");
- grid.innerHTML=apps.map((a,i)=>`<button class="app" onclick="openApp('${a[0]}')">${iconMarkup(a)}<div class="appLabel">${a[0]}</div></button>`).join("");
- // Haal waar mogelijk echte app-afbeeldingen uit de App Store-catalogus.
- apps.forEach(async(a,i)=>{
-  if(["Camera","Safari","Instellingen"].includes(a[0]))return;
-  try{
-   const q=encodeURIComponent(a[1]);
-   const r=await fetch("https://itunes.apple.com/search?term="+q+"&entity=software&country=nl&limit=8");
-   const j=await r.json();
-   const match=j.results?.find(x=>x.artworkUrl512)||j.results?.[0];
-   if(match?.artworkUrl512){
-    const button=grid.children[i];
-    if(button)button.querySelector(".appIcon").innerHTML=`<img src="${match.artworkUrl512}" alt="${a[0]}">`;
-   }
-  }catch(e){}
+
+function updateDots() {
+ document.querySelectorAll(".dot").forEach((dot,index) => {
+  dot.classList.toggle("filled", index < currentCode.length);
  });
 }
-function openApp(name){
- currentApp=name;document.getElementById("appTitle").textContent=name;
- document.getElementById("appView").style.display="block";
- document.getElementById("dock").style.display="none";
- const c=document.getElementById("appContent");
- if(name==="Instellingen"){
-  c.innerHTML=`<div style="padding:22px;background:#f5f5f7;min-height:100%">
-   <h2>Instellingen</h2>
-   <div class="settingsGroup">
-    <div class="settingsRow"><span>Account</span><span>›</span></div>
-    <div class="settingsRow"><span>Beveiliging</span><span>›</span></div>
-    <div class="settingsRow"><span>Toegangscode wijzigen</span><button onclick="changePasscode()">Wijzig</button></div>
-    <div class="settingsRow"><span>Ingelogd apparaat</span><span>Dit apparaat</span></div>
-   </div>
-   <button class="primary" onclick="signOut()">Uitloggen</button>
-  </div>`;
- }else if(name==="Camera"){
-  c.innerHTML=`<div style="height:100%;background:#111;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px"><div style="font-size:65px">📷</div><p>Camera is niet beschikbaar in deze browserweergave.</p><button onclick="navigator.mediaDevices?.getUserMedia({video:true}).then(s=>{document.getElementById('camVideo').srcObject=s}).catch(()=>alert('Geen cameratoegang beschikbaar.'))">Camera openen</button><video id="camVideo" autoplay playsinline style="width:90%"></video></div>`;
- }else if(name==="Safari"){
-  c.innerHTML=`<div style="padding:12px"><form onsubmit="browserSearch(event)" style="display:flex;gap:6px"><input id="browserUrl" placeholder="Zoek of voer website in" style="flex:1;padding:13px;border:0;border-radius:12px;background:#eee"><button>Ga</button></form><div id="browserResult" class="appMessage">Welkom bij Safari</div></div>`;
- }else if(name==="TikTok"){
-  c.innerHTML=`<div class="tiktokFeed"><div style="text-align:center;font-weight:700;padding:10px">Volgend　 <u>Voor jou</u></div><div class="appMessage" style="color:white">Open TikTok om de actuele videofeed en je account te gebruiken.</div><button class="primary" onclick="window.open('https://www.tiktok.com/','_blank')">Open TikTok</button></div>`;
- }else{
-  const a=apps.find(x=>x[0]===name);
-  if(a&&a[4]){
-   c.innerHTML=`<div class="appMessage"><h2>${name}</h2><p>Open de officiële website van ${name} om de echte dienst te gebruiken.</p><button class="primary" onclick="window.open('${a[4]}','_blank')">Open ${name}</button></div>`;
-  }else c.innerHTML=`<div class="appMessage">${name}</div>`;
+
+/* APP ICONEN */
+function renderApps() {
+ const grid = document.getElementById("appGrid");
+
+ grid.innerHTML = apps.map((app,index) => `
+  <button class="app" type="button" data-index="${index}">
+   <div class="appIcon" id="appIcon${index}"><span class="fallback">${app.fallback}</span></div>
+   <div class="appLabel">${app.name}</div>
+  </button>
+ `).join("");
+
+ grid.querySelectorAll(".app").forEach(button => {
+  button.addEventListener("click", () => openApp(apps[Number(button.dataset.index)].name));
+ });
+
+ // App Store-afbeeldingen ophalen voor de bijbehorende apps.
+ apps.forEach(async (app,index) => {
+  if (!app.search) return;
+
+  try {
+   const response = await fetch(
+    "https://itunes.apple.com/search?term=" +
+    encodeURIComponent(app.search) +
+    "&entity=software&country=nl&limit=10"
+   );
+
+   if (!response.ok) return;
+   const result = await response.json();
+   const match = result.results?.find(item => item.artworkUrl512) || result.results?.[0];
+
+   if (match?.artworkUrl512) {
+    const icon = document.getElementById("appIcon" + index);
+    if (icon) icon.innerHTML = `<img src="${match.artworkUrl512}" alt="${app.name}">`;
+   }
+  } catch (error) {
+   console.warn("App-icoon niet geladen:", app.name);
+  }
+ });
+}
+
+/* APPS OPENEN EN SLUITEN */
+function openApp(name) {
+ currentApp = name;
+ document.getElementById("appTitle").textContent = name;
+ document.getElementById("appContent").innerHTML = "";
+ showOnly("app");
+
+ const content = document.getElementById("appContent");
+ const app = apps.find(item => item.name === name);
+
+ if (name === "Instellingen") {
+  content.innerHTML = `
+   <div class="settingsPage">
+    <h2>Instellingen</h2>
+    <div class="settingsGroup">
+     <div class="settingsRow"><span>Account</span><span>›</span></div>
+     <div class="settingsRow"><span>Beveiliging</span><span>›</span></div>
+     <div class="settingsRow"><span>Toegangscode</span><button onclick="changePasscode()">Wijzig</button></div>
+     <div class="settingsRow"><span>Apparaat</span><span>Dit apparaat</span></div>
+    </div>
+    <button class="primary" onclick="logout()">Uitloggen</button>
+   </div>`;
+  return;
+ }
+
+ if (name === "Camera") {
+  content.innerHTML = `
+   <div style="background:#111;color:white;min-height:100%;text-align:center;padding:25px">
+    <h2>Camera</h2>
+    <video id="cameraVideo" autoplay playsinline></video>
+    <div id="cameraButtons">
+     <button onclick="startCamera()">Camera openen</button>
+     <button onclick="stopCamera()">Sluiten</button>
+    </div>
+    <p id="cameraMessage">Geef toestemming om de camera te gebruiken.</p>
+   </div>`;
+  return;
+ }
+
+ if (name === "Safari") {
+  content.innerHTML = `
+   <form class="browserBar" onsubmit="browserSearch(event)">
+    <input id="browserAddress" placeholder="Zoek of voer website in">
+    <button type="submit">Ga</button>
+   </form>
+   <div class="appMessage" id="browserMessage">Welkom bij Safari</div>`;
+  return;
+ }
+
+ if (name === "TikTok") {
+  content.innerHTML = `
+   <div style="background:#090909;color:white;min-height:100%;padding:18px;text-align:center">
+    <h3>Voor jou　 Volgend</h3>
+    <p>Bekijk de echte TikTok-feed via de officiële website.</p>
+    <button class="primary" onclick="openExternal('https://www.tiktok.com/')">TikTok openen</button>
+   </div>`;
+  return;
+ }
+
+ if (app?.url) {
+  content.innerHTML = `
+   <div class="appMessage">
+    <h2>${name}</h2>
+    <p>Open de officiële ${name}-dienst.</p>
+    <button class="primary" onclick="openExternal('${app.url}')">Open ${name}</button>
+   </div>`;
  }
 }
-function closeApp(){
- document.getElementById("appView").style.display="none";
- document.getElementById("dock").style.display="flex";
- currentApp=null;
-}
-function browserSearch(e){
- e.preventDefault();let q=document.getElementById("browserUrl").value.trim();
- if(!q)return;
- let url=/^https?:\/\//i.test(q)?q:"https://www.google.com/search?q="+encodeURIComponent(q);
- document.getElementById("browserResult").innerHTML=`<button class="primary" onclick="window.open('${url.replace(/'/g,"%27")}','_blank')">Open zoekresultaat in nieuw tabblad</button>`;
-}
-function changePasscode(){
- const old=prompt("Voer je huidige toegangscode in:");
- if(old!==accessCode){alert("Huidige code is onjuist.");return}
- const next=prompt("Kies een nieuwe toegangscode van 4 cijfers:");
- if(!/^\d{4}$/.test(next||"")){alert("De code moet uit precies 4 cijfers bestaan.");return}
- accessCode=next;localStorage.setItem("webphone_passcode",next);alert("Toegangscode gewijzigd.");
-}
-async function signOut(){
- await db.auth.signOut();
- document.getElementById("home").style.display="none";
- document.getElementById("appView").style.display="none";
- document.getElementById("dock").style.display="none";
- document.getElementById("auth").classList.remove("hidden");
- setMode("login");
-}
-async function loadWeather(){
- try{
-  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=52.3567&longitude=6.6625&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FAmsterdam");
-  const d=await r.json();
-  document.getElementById("weatherTemp").textContent=Math.round(d.current.temperature_2m)+"°";
-  document.getElementById("weatherDesc").textContent="Almelo · "+weatherText(d.current.weather_code);
-  document.getElementById("weatherDate").textContent=new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
- }catch(e){document.getElementById("weatherDesc").textContent="Almelo"}
-}
-function weatherText(code){if(code===0)return"Onbewolkt";if(code<=3)return"Gedeeltelijk bewolkt";if(code<=48)return" mistig";if(code<=67)return"Regen";if(code<=77)return"Sneeuw";return"Buien"}
-function updateClock(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}
-updateClock();setInterval(updateClock,15000);renderApps();
-document.getElementById("dock").style.display="none";
 
-// Controleer bij openen of er al een geldige, bevestigde sessie bestaat.
-db.auth.getSession().then(async({data})=>{
- const user=data.session?.user;
- if(user?.email_confirmed_at)await afterLogin(user);
-});
-db.auth.onAuthStateChange(async(event,session)=>{
- if(event==="SIGNED_IN"&&session?.user?.email_confirmed_at)await afterLogin(session.user);
-});
+function closeApp() {
+ stopCamera();
+ currentApp = null;
+ showOnly("home");
+}
+
+function openExternal(url) {
+ window.open(url,"_blank","noopener");
+}
+
+/* SAFARI ZOEKEN */
+function browserSearch(event) {
+ event.preventDefault();
+ const value = document.getElementById("browserAddress").value.trim();
+ if (!value) return;
+
+ const url = /^https?:\/\//i.test(value)
+  ? value
+  : "https://www.google.com/search?q=" + encodeURIComponent(value);
+
+ openExternal(url);
+ document.getElementById("browserMessage").textContent =
+  "De website is geopend in een nieuw tabblad.";
+}
+
+/* CAMERA */
+async function startCamera() {
+ try {
+  cameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+  document.getElementById("cameraVideo").srcObject = cameraStream;
+  document.getElementById("cameraMessage").textContent = "Camera actief";
+ } catch (error) {
+  document.getElementById("cameraMessage").textContent = "Geen cameratoegang. Controleer je browsertoestemming.";
+ }
+}
+
+function stopCamera() {
+ if (cameraStream) {
+  cameraStream.getTracks().forEach(track => track.stop());
+  cameraStream = null;
+ }
+}
+
+/* TOEGANGSCODE WIJZIGEN */
+function changePasscode() {
+ const oldCode = prompt("Voer je huidige toegangscode in:");
+ if (oldCode !== accessCode) {
+  alert("De huidige toegangscode is onjuist.");
+  return;
+ }
+
+ const newCode = prompt("Kies een nieuwe toegangscode van 4 cijfers:");
+ if (!/^\d{4}$/.test(newCode || "")) {
+  alert("De toegangscode moet uit precies vier cijfers bestaan.");
+  return;
+ }
+
+ accessCode = newCode;
+ localStorage.setItem("webphone_passcode",newCode);
+ alert("Je toegangscode is gewijzigd.");
+}
+
+/* UITLOGGEN */
+async function logout() {
+ stopCamera();
+ await db.auth.signOut();
+ currentCode = "";
+ updateDots();
+ document.getElementById("password").value = "";
+ showAuthMessage("Je bent uitgelogd. Log opnieuw in om verder te gaan.");
+ setMode("login");
+ showOnly("auth");
+}
+
+/* WEER IN ALMELO */
+async function loadWeather() {
+ try {
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=52.3567&longitude=6.6625&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FAmsterdam";
+  const response = await fetch(url);
+  const data = await response.json();
+
+  document.getElementById("weatherTemp").textContent =
+   Math.round(data.current.temperature_2m) + "°";
+  document.getElementById("weatherDesc").textContent =
+   "Almelo · " + weatherText(data.current.weather_code);
+
+  document.getElementById("weatherDate").textContent =
+   new Date().toLocaleDateString("nl-NL",{
+    weekday:"long",day:"numeric",month:"long"
+   }).toUpperCase();
+
+  const code = data.current.weather_code;
+  document.getElementById("weatherIcon").textContent =
+   code === 0 ? "☀️" : code <= 3 ? "🌤️" : code <= 48 ? "🌫️" : code <= 67 ? "🌧️" : "☁️";
+ } catch (error) {
+  document.getElementById("weatherDesc").textContent = "Almelo";
+ }
+}
+
+function weatherText(code) {
+ if (code === 0) return "Onbewolkt";
+ if (code <= 3) return "Gedeeltelijk bewolkt";
+ if (code <= 48) return "Mistig";
+ if (code <= 67) return "Regen";
+ if (code <= 77) return "Sneeuw";
+ return "Buien";
+}
+
+/* STATUSBALK */
+function updateClock() {
+ document.getElementById("clock").textContent =
+  new Date().toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+}
+
+/* START: ALTIJD AUTHENTICATIESCHERM */
+renderApps();
+updateClock();
+setInterval(updateClock,15000);
+showOnly("auth");
 </script>
 </body>
 </html>
